@@ -1,0 +1,703 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte de Visita T&eacute;cnica - SUDESTE GASES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilo para la fuente del encabezado principal */
+        .industrial-font {
+            font-family: 'Arial Black', 'Impact', sans-serif;
+            letter-spacing: 0.05em;
+        }
+
+        /* Estilos para los componentes del formulario */
+        body {
+            background-color: #1e293b; /* slate-800 */
+            color: #f5f5f4; /* neutral-100 */
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Estilos para los inputs y textareas */
+        .form-input, .form-textarea {
+            background-color: #3f3f46; /* neutral-700 */
+            border: 1px solid #52525b; /* neutral-600 */
+            border-radius: 0.375rem;
+            color: #fafafa; /* neutral-50 */
+            padding: 0.75rem;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #fcd34d; /* yellow-300 */
+            box-shadow: 0 0 0 2px rgba(252, 211, 77, 0.4);
+        }
+        .form-input[readonly] {
+            background-color: #52525b; /* neutral-600 */
+            cursor: not-allowed;
+        }
+        .form-input:disabled {
+            background-color: #27272a; /* neutral-800 */
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        /* Estilo para los checkboxes */
+        .form-checkbox {
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #a1a1aa; /* neutral-400 */
+            border-radius: 0.25rem;
+            margin-right: 0.5rem;
+            cursor: pointer;
+            position: relative;
+            vertical-align: middle;
+        }
+        .form-checkbox:checked {
+            background-color: #fcd34d; /* yellow-300 */
+            border-color: #fcd34d; /* yellow-300 */
+        }
+        .form-checkbox:checked::after {
+            content: '✔';
+            position: absolute;
+            color: #1e293b; /* slate-800 */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* Estilo para los detalles desplegables */
+        details > summary {
+            cursor: pointer;
+            font-weight: 600;
+            padding: 0.75rem;
+            background-color: #3f3f46; /* neutral-700 */
+            border-radius: 0.375rem;
+            transition: background-color 0.2s;
+        }
+        details > summary:hover {
+            background-color: #52525b; /* neutral-600 */
+        }
+        details[open] > summary {
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        /* Icono de micrófono */
+        .mic-icon {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .mic-icon.active {
+            color: #ef4444; /* red-500 */
+        }
+        
+        /* Spinner de carga */
+        .loader {
+            border: 4px solid #52525b; /* neutral-600 */
+            border-top: 4px solid #fcd34d; /* yellow-300 */
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-800 text-neutral-100 antialiased">
+
+    <div class="container mx-auto max-w-5xl p-4 sm:p-6 md:p-8">
+        
+        <header class="text-center mb-8">
+            <h1 class="industrial-font text-4xl sm:text-5xl md:text-6xl font-black text-yellow-400">SUDESTE GASES</h1>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-neutral-50">Reporte de Visita T&eacute;cnica</h2>
+            <p class="text-neutral-400 mt-1">Formulario interactivo para soldadura y corte</p>
+        </header>
+
+        <main id="tech-report-form" class="space-y-8">
+            
+            <section class="bg-neutral-900/50 p-6 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold border-b border-neutral-700 pb-3 mb-4">1. Informaci&oacute;n General</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div><label for="tecnico" class="block text-sm font-medium mb-1">T&eacute;cnico a cargo</label><input type="text" id="tecnico" name="tecnico" class="form-input"></div>
+                    <div><label for="reporte_id" class="block text-sm font-medium mb-1">Reporte</label><input type="text" id="reporte_id" name="reporte_id" class="form-input" readonly></div>
+                    <div><label for="fecha" class="block text-sm font-medium mb-1">Fecha</label><input type="date" id="fecha" name="fecha" class="form-input"></div>
+                    <div><label for="cliente" class="block text-sm font-medium mb-1">Cliente</label><input type="text" id="cliente" name="cliente" class="form-input"></div>
+                    <div><label for="contacto" class="block text-sm font-medium mb-1">Contacto en planta</label><input type="text" id="contacto" name="contacto" class="form-input"></div>
+                    <div><label for="direccion" class="block text-sm font-medium mb-1">Direcci&oacute;n</label><input type="text" id="direccion" name="direccion" class="form-input"></div>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <section class="bg-neutral-900/50 p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-semibold border-b border-neutral-700 pb-3 mb-4">2. Motivo de la Visita</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center"><input type="checkbox" id="motivo_reparacion" name="motivo_visita" value="Reparacion" class="form-checkbox"><label for="motivo_reparacion">Reparaci&oacute;n</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="motivo_puesta_marcha" name="motivo_visita" value="Puesta en Marcha" class="form-checkbox"><label for="motivo_puesta_marcha">Puesta en Marcha</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="motivo_demostracion" name="motivo_visita" value="Demostracion" class="form-checkbox"><label for="motivo_demostracion">Demostraci&oacute;n</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="motivo_capacitacion" name="motivo_visita" value="Capacitacion" class="form-checkbox"><label for="motivo_capacitacion">Capacitaci&oacute;n</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="motivo_otro" name="motivo_visita" value="Otro" class="form-checkbox"><label for="motivo_otro">Otro</label></div>
+                    </div>
+                </section>
+
+                <section class="bg-neutral-900/50 p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-semibold border-b border-neutral-700 pb-3 mb-4">3. Proceso(s) Involucrados</h3>
+                    <div class="space-y-2">
+                          <div class="flex items-center"><input type="checkbox" id="proceso_smaw" name="proceso" value="SMAW" class="form-checkbox"><label for="proceso_smaw">SMAW (Electrodo Revestido)</label></div>
+                          <div class="flex items-center"><input type="checkbox" id="proceso_gmaw" name="proceso" value="GMAW" class="form-checkbox"><label for="proceso_gmaw">GMAW (MIG/MAG)</label></div>
+                          <div class="flex items-center"><input type="checkbox" id="proceso_fcaw" name="proceso" value="FCAW" class="form-checkbox"><label for="proceso_fcaw">FCAW (Tubular)</label></div>
+                          <div class="flex items-center"><input type="checkbox" id="proceso_gtaw" name="proceso" value="GTAW" class="form-checkbox"><label for="proceso_gtaw">GTAW (TIG)</label></div>
+                          <div class="flex items-center"><input type="checkbox" id="proceso_pac" name="proceso" value="PAC" class="form-checkbox"><label for="proceso_pac">PAC (Corte por Plasma)</label></div>
+                          <div class="flex items-center"><input type="checkbox" id="proceso_saw" name="proceso" value="SAW" class="form-checkbox"><label for="proceso_saw">SAW (Arco Sumergido)</label></div>
+                          <div class="flex items-center"><input type="checkbox"id="proceso_laser" name="proceso" value="LASER" class="form-checkbox"><label for="proceso_laser">LASER (Soldadura/Corte)</label></div>
+                    </div>
+                </section>
+            </div>
+
+            <section class="bg-neutral-900/50 p-6 rounded-lg shadow-lg space-y-4">
+                <h3 class="text-xl font-semibold border-b border-neutral-700 pb-3 mb-4">4. Equipos</h3>
+                <details>
+                    <summary>4.1. MIG/MAG</summary>
+                    <div class="p-4 bg-neutral-800/50 rounded-b-lg space-y-2">
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_rustler215" name="equipos" value="Rustler EM215i" class="form-checkbox"><label for="eq_mig_rustler215">Kit Rustler EM215i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_rustler300" name="equipos" value="Rustler EM300i" class="form-checkbox"><label for="eq_mig_rustler300">Kit Rustler EM300i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_rustler455" name="equipos" value="Rustler EM455i" class="form-checkbox"><label for="eq_mig_rustler455">Kit Rustler EM 455i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_smashweld455" name="equipos" value="Smashweld 455" class="form-checkbox"><label for="eq_mig_smashweld455">Kit Smashweld 455</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_warrior400" name="equipos" value="Warrior 400i" class="form-checkbox"><label for="eq_mig_warrior400">Kit Warrior 400i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_warrior500" name="equipos" value="Warrior 500i" class="form-checkbox"><label for="eq_mig_warrior500">Kit Warrior 500i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_warrior750" name="equipos" value="Warrior 750i" class="form-checkbox"><label for="eq_mig_warrior750">Kit Warrior 750i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_aristo500" name="equipos" value="Aristo 500ix" class="form-checkbox"><label for="eq_mig_aristo500">Kit Aristo 500ix</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_fabricator500" name="equipos" value="Fabricator PRO EM500i" class="form-checkbox"><label for="eq_mig_fabricator500">Kit Fabricator PRO EM500i</label></div>
+                    </div>
+                </details>
+                <details>
+                    <summary>4.2. TIG</summary>
+                    <div class="p-4 bg-neutral-800/50 rounded-b-lg space-y-2">
+                        <div class="flex items-center"><input type="checkbox" id="eq_tig_et200" name="equipos" value="ET 200i" class="form-checkbox"><label for="eq_tig_et200">ET 200i AC/DC</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_tig_heliarc403" name="equipos" value="Heliarc 403i" class="form-checkbox"><label for="eq_tig_heliarc403">KIT Heliarc 403i AC-DC</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_tig_rogue230" name="equipos" value="ROGUE ET230i" class="form-checkbox"><label for="eq_tig_rogue230">ROGUE ET 230i ACDC</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_tig_rogue202" name="equipos" value="ROGUE ET202i" class="form-checkbox"><label for="eq_tig_rogue202">ROGUE ET202i HF</label></div>
+                    </div>
+                </details>
+                <details>
+                    <summary>4.3. PLASMA</summary>
+                    <div class="p-4 bg-neutral-800/50 rounded-b-lg space-y-2">
+                        <div class="flex items-center"><input type="checkbox" id="eq_plasma_cm40" name="equipos" value="CUTMASTER 40+" class="form-checkbox"><label for="eq_plasma_cm40">CUTMASTER 40+</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_plasma_cm50" name="equipos" value="CUTMASTER 50+" class="form-checkbox"><label for="eq_plasma_cm50">CUTMASTER 50+</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_plasma_cm70" name="equipos" value="CUTMASTER 70+" class="form-checkbox"><label for="eq_plasma_cm70">CUTMASTER 70+</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_plasma_pm45" name="equipos" value="POWERMAX45" class="form-checkbox"><label for="eq_plasma_pm45">POWERMAX45 SYNC</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_plasma_pm65" name="equipos" value="POWERMAX65" class="form-checkbox"><label for="eq_plasma_pm65">POWERMAX65 SYNC</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_plasma_pm85" name="equipos" value="POWERMAX85" class="form-checkbox"><label for="eq_plasma_pm85">POWERMAX85 SYNC</label></div>
+                    </div>
+                </details>
+            </section>
+
+            <section class="bg-neutral-900/50 p-6 rounded-lg shadow-lg space-y-4">
+                <h3 class="text-xl font-semibold border-b border-neutral-700 pb-3 mb-4">5. Consumibles</h3>
+                <details>
+                    <summary>5.1. ALAMBRES</summary>
+                    <div class="p-4 bg-neutral-800/50 rounded-b-lg space-y-2">
+                        <div class="flex items-center"><input type="checkbox" id="cons_aristorod_09" name="consumibles" value="ALAMBRE ER 70 S6 OK ARISTOROD 12.50 0,9mm" class="form-checkbox"><label for="cons_aristorod_09">ALAMBRE ER 70 S6 OK ARISTOROD 12.50 0,9mm</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="cons_aristorod_12" name="consumibles" value="ALAMBRE ER 70 S6 OK ARISTOROD 12.50 1,2mm" class="form-checkbox"><label for="cons_aristorod_12">ALAMBRE ER 70 S6 OK ARISTOROD 12.50 1,2mm</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="cons_autrod_09" name="consumibles" value="ALAMBRE MIG AUTROD 12.51 0,9 mm" class="form-checkbox"><label for="cons_autrod_09">ALAMBRE MIG AUTROD 12.51 0,9 mm</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="cons_autrod_12" name="consumibles" value="ALAMBRE MIG AUTROD 12.51 1,2 mm" class="form-checkbox"><label for="cons_autrod_12">ALAMBRE MIG AUTROD 12.51 1,2 mm</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="cons_duals_12" name="consumibles" value="ALAMBRE TUBULAR E 71 T1 (C) DUAL SHIELD 7100 1,2mm" class="form-checkbox"><label for="cons_duals_12">ALAMBRE TUBULAR E 71 T1 (C) DUAL SHIELD 7100 1,2mm</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="cons_duals_16" name="consumibles" value="ALAMBRE TUBULAR E 71 T1 (C) DUAL SHIELD 7100 1,6mm" class="form-checkbox"><label for="cons_duals_16">ALAMBRE TUBULAR E 71 T1 (C) DUAL SHIELD 7100 1,6mm</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="cons_tubrod_12" name="consumibles" value="ALAMBRE TUBULAR OK TUBROD 75 1,20 mm" class="form-checkbox"><label for="cons_tubrod_12">ALAMBRE TUBULAR OK TUBROD 75 1,20 mm</label></div>
+                        
+                        <div class="pt-4">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="cons_otros" name="consumibles" value="Otros (ver detalle)" class="form-checkbox">
+                                <label for="cons_otros">OTROS (INOXIDABLE/ALUMINIO/RECARGUE DURO)</label>
+                            </div>
+                            <input type="text" id="cons_otros_detalle" name="cons_otros_detalle" class="form-input ml-7 mt-2" placeholder="Detallar modelo y medida aqu&iacute;..." disabled>
+                        </div>
+                    </div>
+                </details>
+                <details>
+                    <summary>5.2. GAS</summary>
+                    <div class="p-4 bg-neutral-800/50 rounded-b-lg space-y-2">
+                        <div class="flex items-center"><input type="checkbox" id="gas_co2" name="gas_proteccion" value="CO2" class="form-checkbox"><label for="gas_co2">CO2</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="gas_argon" name="gas_proteccion" value="Argon" class="form-checkbox"><label for="gas_argon">ARGON</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="gas_mezcla" name="gas_proteccion" value="Mezcla Ar/CO2 (80/20)" class="form-checkbox"><label for="gas_mezcla">MEZCLA Arg&oacute;n/CO2 (80/20)</label></div>
+                    </div>
+                </details>
+            </section>
+            
+            <section class="bg-neutral-900/50 p-6 rounded-lg shadow-lg space-y-6">
+                 <h3 class="text-xl font-semibold border-b border-neutral-700 pb-3 mb-4">6. Material Base, Detalles y Par&aacute;metros</h3>
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="font-semibold mb-2">Material Base</h4>
+                        <div class="space-y-2">
+                               <div class="flex items-center"><input type="checkbox" id="mat_ac" name="material_base" value="Acero al Carbono" class="form-checkbox"><label for="mat_ac">Acero al Carbono</label></div>
+                               <div class="flex items-center"><input type="checkbox" id="mat_ai" name="material_base" value="Acero Inoxidable" class="form-checkbox"><label for="mat_ai">Acero Inoxidable</label></div>
+                               <div class="flex items-center"><input type="checkbox" id="mat_al" name="material_base" value="Aluminio" class="form-checkbox"><label for="mat_al">Aluminio</label></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-2">ESPESORES</h4>
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="1/16”" class="form-checkbox"><label>1/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="1/8”" class="form-checkbox"><label>1/8”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="3/16”" class="form-checkbox"><label>3/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="1/4”" class="form-checkbox"><label>1/4”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="5/16”" class="form-checkbox"><label>5/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="3/8”" class="form-checkbox"><label>3/8”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="7/16”" class="form-checkbox"><label>7/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="1/2”" class="form-checkbox"><label>1/2”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="9/16”" class="form-checkbox"><label>9/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="5/8”" class="form-checkbox"><label>5/8”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="11/16”" class="form-checkbox"><label>11/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="3/4”" class="form-checkbox"><label>3/4”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="13/16”" class="form-checkbox"><label>13/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="7/8”" class="form-checkbox"><label>7/8”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="15/16”" class="form-checkbox"><label>15/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="1”" class="form-checkbox"><label>1”</label></div>
+                        </div>
+                    </div>
+                 </div>
+                 <div class="pt-4">
+                    <label for="falla_reportada" class="flex items-center text-sm font-medium mb-1">
+                        Falla reportada / Diagn&oacute;stico / Acci&oacute;n correctiva
+                        <svg class="mic-icon ml-2 h-5 w-5 text-neutral-400 hover:text-yellow-400" data-target="falla_reportada" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5.2-3c0 2.88-2.32 5.2-5.2 5.2S6.8 13.88 6.8 11H5a7 7 0 0 0 6.3 6.93v2.14h1.4v-2.14A7 7 0 0 0 19 11h-1.8Z"/></svg>
+                    </label>
+                    <textarea id="falla_reportada" name="falla_reportada" rows="4" class="form-textarea"></textarea>
+                 </div>
+                 <div>
+                    <label for="repuestos" class="flex items-center text-sm font-medium mb-1">
+                        Repuestos utilizados
+                        <svg class="mic-icon ml-2 h-5 w-5 text-neutral-400 hover:text-yellow-400" data-target="repuestos" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5.2-3c0 2.88-2.32 5.2-5.2 5.2S6.8 13.88 6.8 11H5a7 7 0 0 0 6.3 6.93v2.14h1.4v-2.14A7 7 0 0 0 19 11h-1.8Z"/></svg>
+                    </label>
+                    <textarea id="repuestos" name="repuestos" rows="3" class="form-textarea"></textarea>
+                 </div>
+                  <div>
+                    <label for="demostracion" class="flex items-center text-sm font-medium mb-1">
+                        Detalles de la Demostraci&oacute;n
+                        <svg class="mic-icon ml-2 h-5 w-5 text-neutral-400 hover:text-yellow-400" data-target="demostracion" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5.2-3c0 2.88-2.32 5.2-5.2 5.2S6.8 13.88 6.8 11H5a7 7 0 0 0 6.3 6.93v2.14h1.4v-2.14A7 7 0 0 0 19 11h-1.8Z"/></svg>
+                    </label>
+                    <textarea id="demostracion" name="demostracion" rows="3" class="form-textarea"></textarea>
+                 </div>
+            </section>
+            
+            <section class="bg-neutral-900/50 p-6 rounded-lg shadow-lg space-y-6">
+                <h3 class="text-xl font-semibold border-b border-neutral-700 pb-3 mb-4">7. Evaluaci&oacute;n Final de la Visita</h3>
+                 <div>
+                    <label for="comentarios_cliente" class="flex items-center text-sm font-medium">
+                        Experiencia y Comentarios del Cliente
+                        <svg class="mic-icon ml-2 h-5 w-5 text-neutral-400 hover:text-yellow-400" data-target="comentarios_cliente" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5.2-3c0 2.88-2.32 5.2-5.2 5.2S6.8 13.88 6.8 11H5a7 7 0 0 0 6.3 6.93v2.14h1.4v-2.14A7 7 0 0 0 19 11h-1.8Z"/></svg>
+                    </label>
+                    <textarea id="comentarios_cliente" name="comentarios_cliente" rows="3" class="form-textarea mt-2"></textarea>
+                 </div>
+                 <div>
+                    <label for="recomendaciones_tecnico" class="flex items-center text-sm font-medium">
+                        Percepci&oacute;n y Recomendaciones del T&eacute;cnico
+                          <svg class="mic-icon ml-2 h-5 w-5 text-neutral-400 hover:text-yellow-400" data-target="recomendaciones_tecnico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5.2-3c0 2.88-2.32 5.2-5.2 5.2S6.8 13.88 6.8 11H5a7 7 0 0 0 6.3 6.93v2.14h1.4v-2.14A7 7 0 0 0 19 11h-1.8Z"/></svg>
+                    </label>
+                    <textarea id="recomendaciones_tecnico" name="recomendaciones_tecnico" rows="3" class="form-textarea mt-2"></textarea>
+                 </div>
+                 <div>
+                    <h4 class="text-sm font-medium">Pr&oacute;ximos Pasos</h4>
+                      <div class="space-y-2 mt-2">
+                           <div class="flex items-center"><input type="checkbox" id="prox_cotizar" name="proximos_pasos" value="Cotizar repuestos/equipo" class="form-checkbox"><label for="prox_cotizar">Cotizar repuestos/equipo</label></div>
+                           <div class="flex items-center"><input type="checkbox" id="prox_seguimiento" name="proximos_pasos" value="Realizar seguimiento comercial" class="form-checkbox"><label for="prox_seguimiento">Realizar seguimiento comercial</label></div>
+                           <div class="flex items-center"><input type="checkbox" id="prox_cerrado" name="proximos_pasos" value="Caso cerrado" class="form-checkbox"><label for="prox_cerrado">Caso cerrado</label></div>
+                    </div>
+                 </div>
+            </section>
+            
+            <section class="bg-neutral-900/50 p-6 rounded-lg shadow-lg">
+                <div class="flex flex-col sm:flex-row justify-between items-center border-b border-neutral-700 pb-3 mb-4">
+                    <h3 class="text-xl font-semibold mb-2 sm:mb-0">8. Asistente IA</h3>
+                    <button id="generate-summary-btn" type="button" class="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 4.38a1 1 0 0 1 1.25.29l.52.87a1 1 0 0 1 0 .96l-.52.87a1 1 0 0 1-1.25.29l-.93-.32a1 1 0 0 0-1.04 0l-.93.32a1 1 0 0 1-1.25-.3l-.52-.86a1 1 0 0 1 0-.96l.52-.87a1 1 0 0 1 1.25-.29l.93.32a1 1 0 0 0 1.04 0l.93-.32ZM5.25 8.63a1 1 0 0 1 1.25.29l.52.87a1 1 0 0 1 0 .96l-.52.87a1 1 0 0 1-1.25.29l-.93-.32a1 1 0 0 0-1.04 0l-.93.32a1 1 0 0 1-1.25-.3l-.52-.86a1 1 0 0 1 0-.96l.52-.87a1 1 0 0 1 1.25-.29l.93.32a1 1 0 0 0 1.04 0l.93-.32Zm13.5 0a1 1 0 0 1 1.25.29l.52.87a1 1 0 0 1 0 .96l-.52.87a1 1 0 0 1-1.25.29l-.93-.32a1 1 0 0 0-1.04 0l-.93.32a1 1 0 0 1-1.25-.3l-.52-.86a1 1 0 0 1 0-.96l.52-.87a1 1 0 0 1 1.25-.29l.93.32a1 1 0 0 0 1.04 0l.93-.32ZM12 11.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5ZM9.27 13.5a.75.75 0 0 0 0 1.5h5.46a.75.75 0 0 0 0-1.5H9.27Z"/></svg>
+                        Generar Resumen Ejecutivo
+                    </button>
+                </div>
+                <div id="ai-result-container" class="space-y-6 hidden">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                               <label for="internal-summary" class="block text-sm font-medium">Resumen Interno (T&eacute;cnico)</label>
+                               <button type="button" class="copy-btn text-xs bg-neutral-700 hover:bg-neutral-600 text-neutral-300 py-1 px-2 rounded" data-target="internal-summary">Copiar</button>
+                        </div>
+                        <textarea id="internal-summary" rows="4" class="form-textarea" readonly></textarea>
+                    </div>
+                      <div>
+                        <div class="flex justify-between items-center mb-1">
+                               <label for="client-summary" class="block text-sm font-medium">Resumen para el Cliente</label>
+                               <button type="button" class="copy-btn text-xs bg-neutral-700 hover:bg-neutral-600 text-neutral-300 py-1 px-2 rounded" data-target="client-summary">Copiar</button>
+                        </div>
+                        <textarea id="client-summary" rows="4" class="form-textarea" readonly></textarea>
+                    </div>
+                </div>
+                <div id="loader" class="hidden flex flex-col items-center justify-center text-center mt-4">
+                    <div class="loader"></div>
+                    <p class="mt-2 text-neutral-400">Analizando datos y generando res&uacute;menes... por favor espere.</p>
+                </div>
+                 <div id="ai-error" class="hidden text-red-400 text-center mt-4"></div>
+            </section>
+            
+            <footer class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
+                <button id="clear-btn" type="button" class="w-full sm:w-auto bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Limpiar Formulario</button>
+                <button id="export-btn" type="button" class="w-full sm:w-auto bg-amber-700 hover:bg-amber-800 text-white font-bold py-2 px-6 rounded-lg transition-colors">Exportar a Excel</button>
+            </footer>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- INICIALIZACIÓN ---
+    
+    const fechaInput = document.getElementById('fecha');
+    if (!fechaInput.value) {
+        fechaInput.valueAsDate = new Date();
+    }
+
+    // --- LÓGICA PARA REPORTE ID DINÁMICO ---
+    const reporteIdInput = document.getElementById('reporte_id');
+    const clienteInput = document.getElementById('cliente');
+    const motivoCheckboxes = document.querySelectorAll('input[name="motivo_visita"]');
+    const equiposCheckboxes = document.querySelectorAll('input[name="equipos"]');
+
+    const updateReporteId = () => {
+        const parts = [];
+        
+        // 1. Cliente
+        const clienteValue = clienteInput.value.trim();
+        if (clienteValue) {
+            parts.push(clienteValue);
+        }
+
+        // 2. Motivo de la Visita
+        const motivosSeleccionados = Array.from(motivoCheckboxes)
+            .filter(cb => cb.checked)
+            .map(cb => cb.value);
+        if (motivosSeleccionados.length > 0) {
+            parts.push(motivosSeleccionados.join(', '));
+        }
+
+        // 3. Equipos
+        const equiposSeleccionados = Array.from(equiposCheckboxes)
+            .filter(cb => cb.checked)
+            .map(cb => cb.value);
+        if (equiposSeleccionados.length > 0) {
+            parts.push(equiposSeleccionados.join(', '));
+        }
+
+        reporteIdInput.value = parts.join(' - ');
+    };
+
+    // Listeners para actualizar el ID dinámicamente
+    clienteInput.addEventListener('input', updateReporteId);
+    motivoCheckboxes.forEach(cb => cb.addEventListener('change', updateReporteId));
+    equiposCheckboxes.forEach(cb => cb.addEventListener('change', updateReporteId));
+
+    // Llamada inicial
+    updateReporteId();
+    
+    
+    // --- LÓGICA PARA CAMPO "OTROS" EN CONSUMIBLES ---
+    const otrosCheckbox = document.getElementById('cons_otros');
+    const otrosDetalleInput = document.getElementById('cons_otros_detalle');
+
+    otrosCheckbox.addEventListener('change', () => {
+        if (otrosCheckbox.checked) {
+            otrosDetalleInput.disabled = false;
+            otrosDetalleInput.focus();
+        } else {
+            otrosDetalleInput.disabled = true;
+            otrosDetalleInput.value = '';
+        }
+    });
+
+
+    // --- DICTADO POR VOZ (SPEECH RECOGNITION API) ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+    let activeMic = null;
+
+    if (SpeechRecognition) {
+        document.querySelectorAll('.mic-icon').forEach(mic => {
+            mic.addEventListener('click', () => {
+                const targetId = mic.dataset.target;
+                const targetTextarea = document.getElementById(targetId);
+
+                if (activeMic === mic) {
+                    if (recognition) recognition.stop();
+                } else {
+                    if (recognition && activeMic) {
+                        recognition.stop();
+                    }
+
+                    recognition = new SpeechRecognition();
+                    recognition.lang = 'es-AR';
+                    recognition.continuous = true;
+                    recognition.interimResults = false;
+
+                    recognition.onstart = () => {
+                        if (activeMic) activeMic.classList.remove('active');
+                        mic.classList.add('active');
+                        activeMic = mic;
+                    };
+
+                    recognition.onend = () => {
+                        mic.classList.remove('active');
+                        if (activeMic === mic) activeMic = null;
+                        recognition = null;
+                    };
+
+                    recognition.onerror = (event) => {
+                        console.error('Error en reconocimiento de voz:', event.error);
+                        if (activeMic) activeMic.classList.remove('active');
+                        activeMic = null;
+                    };
+
+                    recognition.onresult = (event) => {
+                        let finalTranscript = '';
+                        for (let i = event.resultIndex; i < event.results.length; ++i) {
+                            if (event.results[i].isFinal) {
+                                finalTranscript += event.results[i][0].transcript;
+                            }
+                        }
+                        
+                        if (finalTranscript) {
+                             targetTextarea.value += (targetTextarea.value.length > 0 ? ' ' : '') + finalTranscript.trim() + '. ';
+                        }
+                    };
+                    
+                    recognition.start();
+                }
+            });
+        });
+    } else {
+        console.log('El reconocimiento de voz no es compatible con este navegador.');
+        document.querySelectorAll('.mic-icon').forEach(mic => mic.style.display = 'none');
+    }
+
+    // --- INTEGRACIÓN CON GEMINI API ---
+    const generateBtn = document.getElementById('generate-summary-btn');
+    const loader = document.getElementById('loader');
+    const aiResultContainer = document.getElementById('ai-result-container');
+    const aiErrorEl = document.getElementById('ai-error');
+    const internalSummaryEl = document.getElementById('internal-summary');
+    const clientSummaryEl = document.getElementById('client-summary');
+    
+    const collectFormData = () => {
+        const data = {};
+        const form = document.getElementById('tech-report-form');
+        
+        form.querySelectorAll('input[type="text"], input[type="date"], textarea').forEach(el => {
+            if (el.value) data[el.id] = el.value;
+        });
+
+        form.querySelectorAll('input[type="checkbox"]:checked').forEach(el => {
+            if (!data[el.name]) data[el.name] = [];
+            data[el.name].push(el.value);
+        });
+
+        for (const key in data) {
+            if (Array.isArray(data[key])) {
+                data[key] = data[key].join(', ');
+            }
+        }
+        
+        return data;
+    };
+    
+    const buildPrompt = (formData) => {
+        let prompt = `Actúa como un experto en servicio técnico de soldadura y corte, con profundo conocimiento de equipos ESAB y Hypertherm. Analiza los siguientes datos de un reporte de visita técnica y genera un resumen en formato JSON.
+        El JSON debe tener dos claves: "internalSummary" y "clientSummary".
+
+        - "internalSummary": Un resumen técnico, conciso y directo para uso interno. Enfócate en el problema, la solución, los repuestos y las recomendaciones técnicas, añadiendo posibles insights basados en tu experiencia con las marcas mencionadas si es relevante.
+        - "clientSummary": Un resumen cortés, claro y profesional para enviar al cliente. Enfócate en el servicio realizado y los próximos pasos, evitando jerga técnica excesiva.
+
+        Datos del Reporte:
+        `;
+
+        const labels = {
+            tecnico: "Técnico",
+            reporte_id: "ID de Reporte",
+            fecha: "Fecha",
+            cliente: "Cliente",
+            contacto: "Contacto",
+            direccion: "Dirección",
+            motivo_visita: "Motivo de la Visita",
+            proceso: "Procesos Involucrados",
+            equipos: "Equipos Involucrados",
+            consumibles: "Consumibles",
+            cons_otros_detalle: "Detalle Otros Consumibles",
+            gas_proteccion: "Gas de Protección",
+            falla_reportada: "Falla/Diagnóstico/Acción",
+            repuestos: "Repuestos Utilizados",
+            demostracion: "Detalles de Demostración",
+            material_base: "Material Base",
+            espesor: "Espesor",
+            comentarios_cliente: "Comentarios del Cliente",
+            recomendaciones_tecnico: "Recomendaciones del Técnico",
+            proximos_pasos: "Próximos Pasos"
+        };
+        
+        for (const key in formData) {
+            if (labels[key] && formData[key]) {
+                 prompt += `- ${labels[key]}: ${formData[key]}\n`;
+            }
+        }
+        
+        return prompt;
+    };
+    
+    generateBtn.addEventListener('click', async () => {
+        const formData = collectFormData();
+        if (Object.keys(formData).length < 3) {
+            aiErrorEl.textContent = 'Por favor, complete más campos del formulario antes de generar un resumen.';
+            aiErrorEl.classList.remove('hidden');
+            return;
+        }
+
+        loader.classList.remove('hidden');
+        aiResultContainer.classList.add('hidden');
+        aiErrorEl.classList.add('hidden');
+        generateBtn.disabled = true;
+
+        try {
+            const userPrompt = buildPrompt(formData);
+            // IMPORTANTE: DEBES REEMPLAZAR "" CON TU API KEY REAL
+            const apiKey = ""; 
+            
+            if (!apiKey) {
+                throw new Error("API Key no encontrada. Por favor, ingrésala en el código.");
+            }
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }]
+            };
+
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errorBody = await response.json();
+                throw new Error(`Error de la API: ${errorBody.error?.message || response.statusText}`);
+            }
+
+            const result = await response.json();
+            const textResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+            if (textResponse) {
+                const jsonString = textResponse.replace(/```json/g, '').replace(/```/g, '').trim();
+                const summaries = JSON.parse(jsonString);
+                
+                internalSummaryEl.value = summaries.internalSummary || "No se pudo generar el resumen interno.";
+                clientSummaryEl.value = summaries.clientSummary || "No se pudo generar el resumen para el cliente.";
+                
+                aiResultContainer.classList.remove('hidden');
+            } else {
+                throw new Error("La respuesta de la IA no contiene texto válido.");
+            }
+
+        } catch (error) {
+            console.error('Error al generar resumen:', error);
+            aiErrorEl.textContent = `Error: ${error.message}. Por favor, revisa la consola para más detalles.`;
+            aiErrorEl.classList.remove('hidden');
+        } finally {
+            loader.classList.add('hidden');
+            generateBtn.disabled = false;
+        }
+    });
+
+    // --- FUNCIONALIDAD DE COPIAR TEXTO ---
+    document.querySelectorAll('.copy-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            const targetId = button.dataset.target;
+            const textarea = document.getElementById(targetId);
+            navigator.clipboard.writeText(textarea.value).then(() => {
+                const originalText = button.textContent;
+                button.textContent = '¡Copiado!';
+                setTimeout(() => { button.textContent = originalText; }, 2000);
+            }).catch(err => {
+                console.error('No se pudo copiar el texto:', err);
+            });
+        });
+    });
+    
+    // --- ACCIONES DE FORMULARIO ---
+    const clearBtn = document.getElementById('clear-btn');
+    const exportBtn = document.getElementById('export-btn');
+
+    const resetForm = () => {
+        document.getElementById('tech-report-form').querySelectorAll('input:not([readonly]), textarea').forEach(el => el.value = '');
+        document.getElementById('tech-report-form').querySelectorAll('input[type="checkbox"]').forEach(el => {
+            el.checked = false;
+            el.dispatchEvent(new Event('change'));
+        });
+        
+        fechaInput.valueAsDate = new Date();
+        aiResultContainer.classList.add('hidden');
+        aiErrorEl.classList.add('hidden');
+
+        // Actualizar el ID del reporte para que se vacíe
+        updateReporteId();
+    };
+
+    clearBtn.addEventListener('click', () => {
+        if (confirm("¿Estás seguro de que deseas limpiar todos los campos?")) {
+            resetForm();
+        }
+    });
+
+    exportBtn.addEventListener('click', () => {
+        const data = collectFormData();
+        if (!data.cliente) {
+             alert("El formulario está casi vacío. Por favor, llene al menos el campo 'Cliente' antes de exportar.");
+             return;
+        }
+
+        let table = '<table><thead><tr>';
+        const labels = {
+            tecnico: "Técnico", reporte_id: "ID de Reporte", fecha: "Fecha", cliente: "Cliente", contacto: "Contacto", direccion: "Dirección", motivo_visita: "Motivo de la Visita", proceso: "Procesos Involucrados", equipos: "Equipos Involucrados", consumibles: "Consumibles", cons_otros_detalle: "Detalle Otros Consumibles", gas_proteccion: "Gas de Protección", falla_reportada: "Falla/Diagnóstico/Acción", repuestos: "Repuestos Utilizados", demostracion: "Detalles de Demostración", material_base: "Material Base", espesor: "Espesor", comentarios_cliente: "Comentarios del Cliente", recomendaciones_tecnico: "Recomendaciones del Técnico", proximos_pasos: "Próximos Pasos"
+        };
+
+        const sortedKeys = Object.keys(labels).filter(key => data[key]);
+        sortedKeys.forEach(key => table += `<th>${labels[key]}</th>`);
+        table += '</tr></thead><tbody><tr>';
+        sortedKeys.forEach(key => table += `<td>${String(data[key]).replace(/\n/g, '<br/>')}</td>`);
+        table += '</tr></tbody></table>';
+
+        const excelContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset='UTF-8'></head><body>${table}</body></html>`;
+        
+        const blob = new Blob([excelContent], { type: 'application/vnd.ms-excel;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Reporte_${data.cliente || 'S-N'}.xls`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        if (confirm("¿Deseas limpiar el formulario para un nuevo reporte?")) {
+            setTimeout(resetForm, 500);
+        }
+    });
+});
+</script>
+
+</body>
+</html>
