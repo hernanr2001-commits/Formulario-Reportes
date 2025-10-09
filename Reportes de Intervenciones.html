@@ -441,8 +441,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const data = collectFormData();
-            if (!data.cliente) {
-                alert("Por favor, llene al menos el campo 'Cliente' antes de exportar.");
+            if (!data.cliente || !data.fecha) {
+                alert("Por favor, complete los campos 'Cliente' y 'Fecha' antes de exportar.");
                 return;
             }
             exportFunction(data);
@@ -491,7 +491,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Reporte_${data.cliente || 'SN'}.rtf`;
+            a.download = `Reporte_${(data.cliente || 'SN').replace(/ /g, '_')}_${data.fecha}.rtf`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -559,7 +559,7 @@ document.addEventListener('DOMContentLoaded', () => {
             addSection("Recomendaciones del Técnico", data.recomendaciones_tecnico);
             addSection("Próximos Pasos", data.proximos_pasos);
             
-            doc.save(`Reporte_${data.cliente.replace(/ /g, '_') || 'SN'}.pdf`);
+            doc.save(`Reporte_${(data.cliente || 'SN').replace(/ /g, '_')}_${data.fecha}.pdf`);
         });
     });
 
