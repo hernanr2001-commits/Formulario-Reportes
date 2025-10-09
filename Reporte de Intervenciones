@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte de Visita T&eacute;cnica - SUDESTE GASES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/jspdf@latest/dist/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/jspdf-autotable@latest/dist/jspdf.plugin.autotable.js"></script>
+    <style>
+        .industrial-font {
+            font-family: 'Arial Black', 'Impact', sans-serif;
+            letter-spacing: 0.05em;
+        }
+        body {
+            background-color: #1e293b; /* slate-800 */
+            color: #f5f5f4; /* neutral-100 */
+            font-family: 'Inter', sans-serif;
+        }
+        .form-input, .form-textarea {
+            background-color: #334155; /* slate-700 */
+            border: 1px solid #475569; /* slate-600 */
+            border-radius: 0.375rem;
+            color: #fafafa; /* neutral-50 */
+            padding: 0.75rem;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #facc15; /* yellow-400 */
+            box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.4);
+        }
+        .form-input[readonly] {
+            background-color: #475569; /* slate-600 */
+            cursor: not-allowed;
+        }
+        .form-input:disabled {
+            background-color: #1e293b; /* slate-800 */
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        .form-checkbox {
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #94a3b8; /* slate-400 */
+            border-radius: 0.25rem;
+            margin-right: 0.5rem;
+            cursor: pointer;
+            position: relative;
+            vertical-align: middle;
+        }
+        .form-checkbox:checked {
+            background-color: #facc15; /* yellow-400 */
+            border-color: #facc15;
+        }
+        .form-checkbox:checked::after {
+            content: '✔';
+            position: absolute;
+            color: #1e293b; /* slate-800 */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        details > summary {
+            cursor: pointer;
+            font-weight: 600;
+            padding: 0.75rem;
+            background-color: #334155; /* slate-700 */
+            border-radius: 0.375rem;
+            transition: background-color 0.2s;
+            list-style: none; /* Oculta el marcador por defecto */
+        }
+        details > summary::-webkit-details-marker {
+            display: none; /* Oculta el marcador en Chrome/Safari */
+        }
+        details > summary:hover {
+            background-color: #475569; /* slate-600 */
+        }
+        details[open] > summary {
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+            background-color: #475569; /* slate-600 */
+            border-left: 4px solid #facc15; /* yellow-400 */
+            padding-left: 1rem;
+        }
+        .mic-icon {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .mic-icon.active {
+            color: #ef4444; /* red-500 */
+        }
+        .loader {
+            border: 4px solid #475569; /* slate-600 */
+            border-top: 4px solid #facc15; /* yellow-400 */
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-800 text-neutral-100 antialiased">
+
+    <div class="container mx-auto max-w-5xl p-4 sm:p-6 md:p-8">
+        
+        <header class="text-center mb-8">
+            <h1 class="industrial-font text-4xl sm:text-5xl md:text-6xl font-black text-yellow-400">SUDESTE GASES</h1>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-neutral-50">Reporte de Visita T&eacute;cnica</h2>
+        </header>
+
+        <main id="tech-report-form" class="space-y-8">
+            
+            <section class="bg-slate-900/70 p-6 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold text-yellow-400 border-b border-slate-600 pb-3 mb-4">1. Informaci&oacute;n General</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div>
+                        <label for="tecnico" class="block text-sm font-medium mb-1">T&eacute;cnico a cargo</label>
+                        <select id="tecnico" name="tecnico" class="form-input"></select>
+                    </div>
+                    <div>
+                        <label for="reporte_id" class="block text-sm font-medium mb-1">Reporte</label>
+                        <input type="text" id="reporte_id" name="reporte_id" class="form-input" readonly>
+                    </div>
+                    <div>
+                        <label for="fecha" class="block text-sm font-medium mb-1">Fecha</label>
+                        <input type="date" id="fecha" name="fecha" class="form-input">
+                    </div>
+                    <div>
+                        <label for="cliente" class="block text-sm font-medium mb-1">Cliente</label>
+                        <select id="cliente" name="cliente" class="form-input"></select>
+                    </div>
+                    <div>
+                        <label for="contacto" class="block text-sm font-medium mb-1">Contacto en planta</label>
+                        <input type="text" id="contacto" name="contacto" class="form-input">
+                    </div>
+                    <div>
+                        <label for="direccion" class="block text-sm font-medium mb-1">Direcci&oacute;n</label>
+                        <input type="text" id="direccion" name="direccion" class="form-input">
+                    </div>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <section class="bg-slate-900/70 p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-semibold text-yellow-400 border-b border-slate-600 pb-3 mb-4">2. Motivo de la Visita</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center"><input type="checkbox" id="motivo_asistencia" name="motivo_visita" value="Asistencia Tecnica" class="form-checkbox"><label for="motivo_asistencia">Asistencia T&eacute;cnica</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="motivo_puesta_marcha" name="motivo_visita" value="Puesta en Marcha" class="form-checkbox"><label for="motivo_puesta_marcha">Puesta en Marcha</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="motivo_demostracion" name="motivo_visita" value="Demostracion" class="form-checkbox"><label for="motivo_demostracion">Demostraci&oacute;n</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="motivo_capacitacion" name="motivo_visita" value="Capacitacion" class="form-checkbox"><label for="motivo_capacitacion">Capacitaci&oacute;n</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="motivo_otro" name="motivo_visita" value="Otro" class="form-checkbox"><label for="motivo_otro">Otro</label></div>
+                    </div>
+                </section>
+
+                <section class="bg-slate-900/70 p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-semibold text-yellow-400 border-b border-slate-600 pb-3 mb-4">3. Proceso(s) Involucrados</h3>
+                    <div class="space-y-2">
+                          <div class="flex items-center"><input type="checkbox" id="proceso_smaw" name="proceso" value="SMAW" class="form-checkbox"><label for="proceso_smaw">SMAW (Electrodo Revestido)</label></div>
+                          <div class="flex items-center"><input type="checkbox" id="proceso_gmaw" name="proceso" value="GMAW" class="form-checkbox"><label for="proceso_gmaw">GMAW (MIG/MAG)</label></div>
+                          <div class="flex items-center"><input type="checkbox" id="proceso_fcaw" name="proceso" value="FCAW" class="form-checkbox"><label for="proceso_fcaw">FCAW (Tubular)</label></div>
+                          <div class="flex items-center"><input type="checkbox" id="proceso_gtaw" name="proceso" value="GTAW" class="form-checkbox"><label for="proceso_gtaw">GTAW (TIG)</label></div>
+                          <div class="flex items-center"><input type="checkbox" id="proceso_pac" name="proceso" value="PAC" class="form-checkbox"><label for="proceso_pac">PAC (Corte por Plasma)</label></div>
+                          <div class="flex items-center"><input type="checkbox" id="proceso_saw" name="proceso" value="SAW" class="form-checkbox"><label for="proceso_saw">SAW (Arco Sumergido)</label></div>
+                          <div class="flex items-center"><input type="checkbox"id="proceso_laser" name="proceso" value="LASER" class="form-checkbox"><label for="proceso_laser">LASER (Soldadura/Corte)</label></div>
+                    </div>
+                </section>
+            </div>
+
+            <section class="bg-slate-900/70 p-6 rounded-lg shadow-lg space-y-4">
+                <h3 class="text-xl font-semibold text-yellow-400 border-b border-slate-600 pb-3 mb-4">4. Equipos</h3>
+                <details>
+                    <summary>4.1. MIG/MAG</summary>
+                    <div class="p-4 bg-slate-800/60 rounded-b-lg space-y-2">
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_rustler215" name="equipos" value="Rustler EM215i" class="form-checkbox"><label for="eq_mig_rustler215">Kit Rustler EM215i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_rustler300" name="equipos" value="Rustler EM300i" class="form-checkbox"><label for="eq_mig_rustler300">Kit Rustler EM300i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_rustler455" name="equipos" value="Rustler EM455i" class="form-checkbox"><label for="eq_mig_rustler455">Kit Rustler EM 455i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_smashweld455" name="equipos" value="Smashweld 455" class="form-checkbox"><label for="eq_mig_smashweld455">Kit Smashweld 455</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_warrior400" name="equipos" value="Warrior 400i" class="form-checkbox"><label for="eq_mig_warrior400">Kit Warrior 400i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_warrior500" name="equipos" value="Warrior 500i" class="form-checkbox"><label for="eq_mig_warrior500">Kit Warrior 500i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_warrior750" name="equipos" value="Warrior 750i" class="form-checkbox"><label for="eq_mig_warrior750">Kit Warrior 750i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_aristo500" name="equipos" value="Aristo 500ix" class="form-checkbox"><label for="eq_mig_aristo500">Kit Aristo 500ix</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_fabricator500" name="equipos" value="Fabricator PRO EM500i" class="form-checkbox"><label for="eq_mig_fabricator500">Kit Fabricator PRO EM500i</label></div>
+                    </div>
+                </details>
+                <details>
+                    <summary>4.2. TIG</summary>
+                    <div class="p-4 bg-slate-800/60 rounded-b-lg space-y-2">
+                        <div class="flex items-center"><input type="checkbox" id="eq_tig_et200" name="equipos" value="ET 200i" class="form-checkbox"><label for="eq_tig_et200">ET 200i AC/DC</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_tig_heliarc403" name="equipos" value="Heliarc 403i" class="form-checkbox"><label for="eq_tig_heliarc403">KIT Heliarc 403i AC-DC</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_tig_rogue230" name="equipos" value="ROGUE ET230i" class="form-checkbox"><label for="eq_tig_rogue230">ROGUE ET 230i ACDC</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_tig_rogue202" name="equipos" value="ROGUE ET202i" class="form-checkbox"><label for="eq_mig_rustler215">Kit Rustler EM215i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_rustler300" name="equipos" value="Rustler EM300i" class="form-checkbox"><label for="eq_mig_rustler300">Kit Rustler EM300i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_rustler455" name="equipos" value="Rustler EM455i" class="form-checkbox"><label for="eq_mig_rustler455">Kit Rustler EM 455i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_smashweld455" name="equipos" value="Smashweld 455" class="form-checkbox"><label for="eq_mig_smashweld455">Kit Smashweld 455</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_warrior400" name="equipos" value="Warrior 400i" class="form-checkbox"><label for="eq_mig_warrior400">Kit Warrior 400i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_warrior500" name="equipos" value="Warrior 500i" class="form-checkbox"><label for="eq_mig_warrior500">Kit Warrior 500i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_warrior750" name="equipos" value="Warrior 750i" class="form-checkbox"><label for="eq_mig_warrior750">Kit Warrior 750i</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_aristo500" name="equipos" value="Aristo 500ix" class="form-checkbox"><label for="eq_mig_aristo500">Kit Aristo 500ix</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_mig_fabricator500" name="equipos" value="Fabricator PRO EM500i" class="form-checkbox"><label for="eq_mig_fabricator500">Kit Fabricator PRO EM500i</label></div>
+                    </div>
+                </details>
+                <details>
+                    <summary>4.2. TIG</summary>
+                    <div class="p-4 bg-slate-800/60 rounded-b-lg space-y-2">
+                        <div class="flex items-center"><input type="checkbox" id="eq_tig_et200" name="equipos" value="ET 200i" class="form-checkbox"><label for="eq_tig_et200">ET 200i AC/DC</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_tig_heliarc403" name="equipos" value="Heliarc 403i" class="form-checkbox"><label for="eq_tig_heliarc403">KIT Heliarc 403i AC-DC</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_tig_rogue230" name="equipos" value="ROGUE ET230i" class="form-checkbox"><label for="eq_tig_rogue230">ROGUE ET 230i ACDC</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_tig_rogue202" name="equipos" value="ROGUE ET202i" class="form-checkbox"><label for="eq_tig_rogue202">ROGUE ET202i HF</label></div>
+                    </div>
+                </details>
+                <details>
+                    <summary>4.3. PLASMA</summary>
+                    <div class="p-4 bg-slate-800/60 rounded-b-lg space-y-2">
+                        <div class="flex items-center"><input type="checkbox" id="eq_plasma_cm40" name="equipos" value="CUTMASTER 40+" class="form-checkbox"><label for="eq_plasma_cm40">CUTMASTER 40+</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_plasma_cm50" name="equipos" value="CUTMASTER 50+" class="form-checkbox"><label for="eq_plasma_cm50">CUTMASTER 50+</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_plasma_cm70" name="equipos" value="CUTMASTER 70+" class="form-checkbox"><label for="eq_plasma_cm70">CUTMASTER 70+</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_plasma_pm45" name="equipos" value="POWERMAX45" class="form-checkbox"><label for="eq_plasma_pm45">POWERMAX45 SYNC</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_plasma_pm65" name="equipos" value="POWERMAX65" class="form-checkbox"><label for="eq_plasma_pm65">POWERMAX65 SYNC</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="eq_plasma_pm85" name="equipos" value="POWERMAX85" class="form-checkbox"><label for="eq_plasma_pm85">POWERMAX85 SYNC</label></div>
+                    </div>
+                </details>
+            </section>
+
+            <section class="bg-slate-900/70 p-6 rounded-lg shadow-lg space-y-4">
+                <h3 class="text-xl font-semibold text-yellow-400 border-b border-slate-600 pb-3 mb-4">5. Consumibles</h3>
+                <details>
+                    <summary>5.1. ALAMBRES</summary>
+                    <div class="p-4 bg-slate-800/60 rounded-b-lg space-y-2">
+                        <div class="flex items-center"><input type="checkbox" id="cons_aristorod_09" name="consumibles" value="ALAMBRE ER 70 S6 OK ARISTOROD 12.50 0,9mm" class="form-checkbox"><label for="cons_aristorod_09">ALAMBRE ER 70 S6 OK ARISTOROD 12.50 0,9mm</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="cons_aristorod_12" name="consumibles" value="ALAMBRE ER 70 S6 OK ARISTOROD 12.50 1,2mm" class="form-checkbox"><label for="cons_aristorod_12">ALAMBRE ER 70 S6 OK ARISTOROD 12.50 1,2mm</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="cons_autrod_09" name="consumibles" value="ALAMBRE MIG AUTROD 12.51 0,9 mm" class="form-checkbox"><label for="cons_autrod_09">ALAMBRE MIG AUTROD 12.51 0,9 mm</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="cons_autrod_12" name="consumibles" value="ALAMBRE MIG AUTROD 12.51 1,2 mm" class="form-checkbox"><label for="cons_autrod_12">ALAMBRE MIG AUTROD 12.51 1,2 mm</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="cons_duals_12" name="consumibles" value="ALAMBRE TUBULAR E 71 T1 (C) DUAL SHIELD 7100 1,2mm" class="form-checkbox"><label for="cons_duals_12">ALAMBRE TUBULAR E 71 T1 (C) DUAL SHIELD 7100 1,2mm</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="cons_duals_16" name="consumibles" value="ALAMBRE TUBULAR E 71 T1 (C) DUAL SHIELD 7100 1,6mm" class="form-checkbox"><label for="cons_duals_16">ALAMBRE TUBULAR E 71 T1 (C) DUAL SHIELD 7100 1,6mm</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="cons_tubrod_12" name="consumibles" value="ALAMBRE TUBULAR OK TUBROD 75 1,20 mm" class="form-checkbox"><label for="cons_tubrod_12">ALAMBRE TUBULAR OK TUBROD 75 1,20 mm</label></div>
+                        
+                        <div class="pt-4">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="cons_otros" name="consumibles" value="Otros (ver detalle)" class="form-checkbox">
+                                <label for="cons_otros">OTROS (INOXIDABLE/ALUMINIO/RECARGUE DURO)</label>
+                            </div>
+                            <input type="text" id="cons_otros_detalle" name="cons_otros_detalle" class="form-input ml-7 mt-2" placeholder="Detallar modelo y medida aqu&iacute;..." disabled>
+                        </div>
+                    </div>
+                </details>
+                <details>
+                    <summary>5.2. GAS</summary>
+                    <div class="p-4 bg-slate-800/60 rounded-b-lg space-y-2">
+                        <div class="flex items-center"><input type="checkbox" id="gas_co2" name="gas_proteccion" value="CO2" class="form-checkbox"><label for="gas_co2">CO2</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="gas_argon" name="gas_proteccion" value="Argon" class="form-checkbox"><label for="gas_argon">ARGON</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="gas_mezcla" name="gas_proteccion" value="Mezcla Ar/CO2 (80/20)" class="form-checkbox"><label for="gas_mezcla">MEZCLA Arg&oacute;n/CO2 (80/20)</label></div>
+                    </div>
+                </details>
+            </section>
+            
+            <section class="bg-slate-900/70 p-6 rounded-lg shadow-lg space-y-6">
+                 <h3 class="text-xl font-semibold text-yellow-400 border-b border-slate-600 pb-3 mb-4">6. Material Base, Detalles y Par&aacute;metros</h3>
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="font-semibold mb-2">Material Base</h4>
+                        <div class="space-y-2">
+                               <div class="flex items-center"><input type="checkbox" id="mat_ac" name="material_base" value="Acero al Carbono" class="form-checkbox"><label for="mat_ac">Acero al Carbono</label></div>
+                               <div class="flex items-center"><input type="checkbox" id="mat_ai" name="material_base" value="Acero Inoxidable" class="form-checkbox"><label for="mat_ai">Acero Inoxidable</label></div>
+                               <div class="flex items-center"><input type="checkbox" id="mat_al" name="material_base" value="Aluminio" class="form-checkbox"><label for="mat_al">Aluminio</label></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-2">ESPESORES</h4>
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="1/16”" class="form-checkbox"><label>1/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="1/8”" class="form-checkbox"><label>1/8”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="3/16”" class="form-checkbox"><label>3/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="1/4”" class="form-checkbox"><label>1/4”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="5/16”" class="form-checkbox"><label>5/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="3/8”" class="form-checkbox"><label>3/8”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="7/16”" class="form-checkbox"><label>7/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="1/2”" class="form-checkbox"><label>1/2”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="9/16”" class="form-checkbox"><label>9/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="5/8”" class="form-checkbox"><label>5/8”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="11/16”" class="form-checkbox"><label>11/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="3/4”" class="form-checkbox"><label>3/4”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="13/16”" class="form-checkbox"><label>13/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="7/8”" class="form-checkbox"><label>7/8”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="15/16”" class="form-checkbox"><label>15/16”</label></div>
+                            <div class="flex items-center"><input type="checkbox" name="espesor" value="1”" class="form-checkbox"><label>1”</label></div>
+                        </div>
+                    </div>
+                 </div>
+                 <div class="pt-4">
+                    <label for="falla_reportada" class="flex items-center text-sm font-medium mb-1">
+                        Falla reportada / Diagn&oacute;stico / Acci&oacute;n correctiva
+                        <svg class="mic-icon ml-2 h-5 w-5 text-slate-400 hover:text-yellow-400" data-target="falla_reportada" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5.2-3c0 2.88-2.32 5.2-5.2 5.2S6.8 13.88 6.8 11H5a7 7 0 0 0 6.3 6.93v2.14h1.4v-2.14A7 7 0 0 0 19 11h-1.8Z"/></svg>
+                    </label>
+                    <textarea id="falla_reportada" name="falla_reportada" rows="4" class="form-textarea"></textarea>
+                 </div>
+                 <div>
+                    <label for="repuestos" class="flex items-center text-sm font-medium mb-1">
+                        Repuestos utilizados
+                        <svg class="mic-icon ml-2 h-5 w-5 text-slate-400 hover:text-yellow-400" data-target="repuestos" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5.2-3c0 2.88-2.32 5.2-5.2 5.2S6.8 13.88 6.8 11H5a7 7 0 0 0 6.3 6.93v2.14h1.4v-2.14A7 7 0 0 0 19 11h-1.8Z"/></svg>
+                    </label>
+                    <textarea id="repuestos" name="repuestos" rows="3" class="form-textarea"></textarea>
+                 </div>
+                  <div>
+                    <label for="demostracion" class="flex items-center text-sm font-medium mb-1">
+                        Detalles de la Demostraci&oacute;n
+                        <svg class="mic-icon ml-2 h-5 w-5 text-slate-400 hover:text-yellow-400" data-target="demostracion" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5.2-3c0 2.88-2.32 5.2-5.2 5.2S6.8 13.88 6.8 11H5a7 7 0 0 0 6.3 6.93v2.14h1.4v-2.14A7 7 0 0 0 19 11h-1.8Z"/></svg>
+                    </label>
+                    <textarea id="demostracion" name="demostracion" rows="3" class="form-textarea"></textarea>
+                 </div>
+            </section>
+            
+            <section class="bg-slate-900/70 p-6 rounded-lg shadow-lg space-y-6">
+                <h3 class="text-xl font-semibold text-yellow-400 border-b border-slate-600 pb-3 mb-4">7. Evaluaci&oacute;n Final de la Visita</h3>
+                 <div>
+                    <label for="comentarios_cliente" class="flex items-center text-sm font-medium">
+                        Experiencia y Comentarios del Cliente
+                        <svg class="mic-icon ml-2 h-5 w-5 text-slate-400 hover:text-yellow-400" data-target="comentarios_cliente" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5.2-3c0 2.88-2.32 5.2-5.2 5.2S6.8 13.88 6.8 11H5a7 7 0 0 0 6.3 6.93v2.14h1.4v-2.14A7 7 0 0 0 19 11h-1.8Z"/></svg>
+                    </label>
+                    <textarea id="comentarios_cliente" name="comentarios_cliente" rows="3" class="form-textarea mt-2"></textarea>
+                 </div>
+                 <div>
+                    <label for="recomendaciones_tecnico" class="flex items-center text-sm font-medium">
+                        Percepci&oacute;n y Recomendaciones del T&eacute;cnico
+                          <svg class="mic-icon ml-2 h-5 w-5 text-slate-400 hover:text-yellow-400" data-target="recomendaciones_tecnico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5.2-3c0 2.88-2.32 5.2-5.2 5.2S6.8 13.88 6.8 11H5a7 7 0 0 0 6.3 6.93v2.14h1.4v-2.14A7 7 0 0 0 19 11h-1.8Z"/></svg>
+                    </label>
+                    <textarea id="recomendaciones_tecnico" name="recomendaciones_tecnico" rows="3" class="form-textarea mt-2"></textarea>
+                 </div>
+                 <div>
+                    <h4 class="text-sm font-medium">Pr&oacute;ximos Pasos</h4>
+                      <div class="space-y-2 mt-2">
+                           <div class="flex items-center"><input type="checkbox" id="prox_cotizar" name="proximos_pasos" value="Cotizar repuestos/equipo" class="form-checkbox"><label for="prox_cotizar">Cotizar repuestos/equipo</label></div>
+                           <div class="flex items-center"><input type="checkbox" id="prox_seguimiento" name="proximos_pasos" value="Realizar seguimiento comercial" class="form-checkbox"><label for="prox_seguimiento">Realizar seguimiento comercial</label></div>
+                           <div class="flex items-center"><input type="checkbox" id="prox_cerrado" name="proximos_pasos" value="Caso cerrado" class="form-checkbox"><label for="prox_cerrado">Caso cerrado</label></div>
+                    </div>
+                 </div>
+            </section>
+            
+            <footer class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
+                <button id="clear-btn" type="button" class="w-full sm:w-auto bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Limpiar Formulario</button>
+                <button id="export-btn" type="button" class="w-full sm:w-auto bg-amber-700 hover:bg-amber-800 text-white font-bold py-2 px-6 rounded-lg transition-colors">Exportar a Documento (.rtf)</button>
+                <button id="export-pdf-btn" type="button" class="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-6 rounded-lg transition-colors">Exportar a PDF</button>
+            </footer>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- BASE DE DATOS PARA DESPLEGABLES ---
+    const tecnicos = [
+        "Julian Collosi", 
+        "Matias Ceballos", 
+        "Hernan Rodroguez"
+    ];
+
+    const clientes = [
+        "PEDRELLI JUAN PABLO RAMON", "PEPPINO ALBERTO PEPPINO OSCAR Y PEPPINOELEUTERIO", "2580SD SAS", "3DMEC S.R.L.", 
+        "7 CIELOS ATELIER S.A.S.", "A SU LADO SRL", "A.E.V. S.R.L.", "A.R.G ARQUITECTURA S.A.S.", "AB COMISIONES", 
+        "ABBA MARTIN EDUARDO", "ABBADIE DOMINGO ANTONIO", "ABRAHAM GUSTAVO JORGE", "ABRATTE JUAN AGUSTIN", "ACA BIO COOPERATIVA LIMITADA", 
+        "ACASTELLO ROBIN ERNESTO", "ACERBON SRL", "ACEROS SOLARO SA", "ACG SAS", "ACINDAR PYME SGR", "ACOPAS S.A.", 
+        "ACOPLADOS RURALES S.A.", "ACOPLADOS SANTA ROSA S. R. L.", "ACORD GROUP S.R.L.", "ACOSTA MARIANO Y GUSTAVO S.A.", 
+        "ACUÑA PABLO ALEJANDRO", "ADAMOBILI S.A.", "ADROVER ERIC ALEXIS", "ADT SECURITY SERVICES S.A.", "AGER AGRO REPUESTOS", 
+        "AGRETEQ SOCIEDAD ANONIMA", "AGRITECH SRL", "AGRITRACE S.A.S.", "AGRO CAMPERO S.R.L.", "AGRO DOS MIL S.A.", 
+        "AGRO REPUESTOS SUR S.A.S.", "AGROACTIVA S.A.", "AGROAR MAQUINAS AGRICOLAS S. A.", "AGROAVANCE S.H.", "AGROCOMERCIAL SRL", 
+        "AGROINDUSTRIA Y SERVICIOS G Y G S R L", "AGROLEY S.A.", "AGRO-MADE SRL", "AGROMAQUINARIAS EL CONDE JYD SAS", 
+        "AGROMEC S.A.", "AGROMETAL S.A.", "AGROPARTES S.A.", "AGROPECUARIA PASINI S.R.L.", "AGROPRODUCCIONES TORRESI S.R.L.", 
+        "AGROTRANSPORTE ALDAO S.A.", "AIMAR CARLOS ALBERTO", "AIMETTI NOLBERTO LUIS", "AIR LIQUIDE ARGENTINA SA", "AKRON S.A.", 
+        "ALAN MATIAS PINEDA PALLERO", "ALARCON CARINA BEATRIZ", "ALBER GUS S.A.", "ALBERICI JUAN", "ALBERTO DICHIARA SRL", 
+        "ALBERTO METALURGICA S.A.S.", "ALBIZURI DAMIAN JOSE", "ALBROS SOCIEDAD POR ACCIONES SIMPLIFICADA", "ALCORTA POSTVENTA S.A.S.", 
+        "ALE LUCIANO AMADO", "ALESSANDRONI HERALDO LUIS JOSE MA", "ALESSANDRONI MARIANO ALEJANDRO", "ALEXIS LOPEZ", 
+        "ALFA AGRO S.R.L.", "ALFACAD INGENIERIA S.A.", "ALFATERRA S R L", "ALFREDO GENTILI Y CIA S.A.", "ALI TAKCH ANDREA FABIANA", 
+        "ALLOATTI MONICA BEATRIZ", "ALMADA DIEGO RAFAEL", "ALME S.A.S", "ALPHAQUIMICA SRL", "ALTINA JULIAN JORGE", 
+        "ALTOS DE PELLEGRINI", "ALUMAC - FUND. DE ALUMINIO SAS", "ALVAREZ KAREN BELEN", "ALVAREZ TORRES MARTIN ALEJANDRO", 
+        "AMARILLA GAS SA", "AMBROGGIO CLAUDIO ALFONSO", "AMERICA GIS S.R.L.", "AMOBLAMIENTOS JR", "AMX ARGENTINA SOCIEDAD ANONIMA", 
+        "ANAYA ARIEL", "ANCOA SRL", "ANDES ESTRUCTURAS SAS", "ANDROETTO ESTRUCTURAS METALICAS SRL", "ANGEL MANUEL ALVAREZ S.A.", 
+        "ANGELONI MARCELO MIGUEL", "ANGIOLINI HENSO LEONARDO", "ANJOR S.A", "ANKA-LOO CONSTRUCCIONES SRL", "ANNRIQUEZ JUAN MANUEL", 
+        "ANUCH JAVIER EDUARDO", "AO METALURGICA S. R. L.", "APACHE S.A.", "ARAYA INGENIERIA S.R.L.", "ARDUINO S R L", "ARE SA", 
+        "ARGELEC S.A.", "ARGENTINA-HOSTING.COM", "ARGUELLO JAVIER HORACIO", "ARGUIA S.R.L.", "ARIAGNO AMADEO", "ARIAS PABLO EXEQUIEL", 
+        "ARINI MARCELA MABEL", "ARKO PROCESS S.R.L.", "ARMANDO CARGNELUTTI MINERALES SA", "ARMANDO PABLO SEBASTIAN", 
+        "ARSEMET S.R.L.", "ARTRANS SA", "ARUNDEL TASSI SRL", "ASCAM SA", "ASEF PAULA KARINA", "ASERRADERO DEL SUR SA", 
+        "ASOCIACION DE INDUSTRIALES METALURGICOS", "ASSI S.A", "ASTIVIA S A", "ASTORI CONSTRUCCIONES SA", "ASTRADA VERONICA", 
+        "ATALAYA S.R.L.", "ATTOINGENIERIA SAS", "ATUK SAS", "AUMEC SA", "AYSE DESARROLLOS METALICOS SRL", "AZULADO SRL", 
+        "B & C S.A.", "B EXPERIENCE STORE S.A.S.", "B Y N SRL", "B.M.T. S.R.L.", "B20C SRL", "BACELLI OMAR HUGO", 
+        "BAGNOLI ESTEBAN", "BAIMA SA", "BAINOTTI MARCEL ANTONIO", "BALANZINO GUSTAVO JOSE", "BALCAMI S.A.S.", 
+        "BALDONCINI DIEGO ROMAN", "BALLARINO MARTIN JOSE", "BALLESTEROS FERNANDO LUIS", "BANEGAS PABLO JOSE", "BANPAKU SA", 
+        "BANTLE MARINA FABIANA BABEL BUEN HOSTEL", "BAR BLUE", "BAR SAN SEBASTIAN", "BAR THOMAS CAFFE", "BARBERI ADRIAN ANTONIO", 
+        "BARBUIO DANIEL", "BARCENA SEBASTIAN", "BARCO BRUNO MARIO", "BARO VICTOR HUGO RAMON", "BAROLI JUAN GERARDO", 
+        "BARRAZA MARIA DE LOS ANGELES", "BARRIO BRUJO S.A.S.", "BARRIONUEVO JORGE ALBERTO", "BASCULAS CASILDA S.A.", 
+        "BASE CONSTRUCTORA 1 S.R.L.", "BASTET JAVIER MARCELO", "BATERIAS ARMENIA S.A.", "BATERIAS CRESCENTE", "BATHAVER CHRISTIAN", 
+        "BATTIGELI JORGE GASTON", "BATTISTIN EMILIA", "BAZAN DANIELA BEATRIZ", "BAZAN JORGE MIGUEL", "BCN INGENIERIA S.R.L.", 
+        "BECCARIA RAMIRO GERMAN", "BECCHIO ALEJANDRO GABRIEL", "BECCHIO MARCELO", "BECERRA CAMILA TERESA", "BEILETTI NORBERTO JOSE", 
+        "BEL-DAVI S.R.L.", "BELIZAN CATALINA DEL CARMEN", "BELL GAS S.R.L.", "BELLCOR METALURGICA S.A.S.", "BELTRAME LEONARDO", 
+        "BELTRAMO GABRIEL ALEJANDRO", "BENITO ROGGIO E HIJOS S.A.", "BERADAR HNOS SRL", "BERGALLO Y PASTRONE SA", 
+        "BERGAS EDUARDO JUAN", "BERGESE VICTOR MARCELO", "BERTELLOTTI ENRIQUE DANTE", "BERTOLINI HNOS. SRL", "BERTOLOTTO S.R.L.", 
+        "BERTORA ALEJANDRO ESTEBAN", "BERTOTTO BOGLIONE S.A.", "BETONMAC S.A.", "BETOS SAN FRANCISCO", "BETTIC GERMAN LEANDRO", 
+        "BEVI SRL", "BIAGIOLI DE SAGGIORATO NELLY Y OTROS SH", "BIAMER SRL", "BIANI ARIEL FERNANDO", "BIARRITZ S.A. - RENAULT MINUTO", 
+        "BILBAO CARLOS ALBERTO", "BINI MARIA DE LOS ANGELES", "BIOLATO MARTIN JOSE", "BI-ORIENT SA", "BIPRESS S.R.L.", 
+        "BISSON LEONARDO MIGUEL", "BLD AGRO S.A.", "BOBADILLA VARGAS RODRIGO EMANUEL", "BOCATANA S.A.S", "BOGLIONE HNOS Y BARRERA S R L", 
+        "BOJAR RODOLFO DANIEL", "BOJAR RODOLFO EDGAR", "BOLCATO JORGE ANTONIO", "BOLSAS PURA VIDA", "BONABEN SRL", 
+        "BONAVIA MARCIANO NICOLAS", "BONETTO AGUSTIN SANTIAGO", "BONETTO GUSTAVO", "BONIFACIO MARCELO ROGELIO", 
+        "BONINO HERNAN FEDERICO (ANI FERRE)", "BONZON JAVIER ALEJANDRO", "BORAX ARGENTINA S A", "BORDA BOSSANA LUCIANO ROBERTO", 
+        "BORTOLOSSI ADRIAN Y BORTOLOSSI HECTOR", "BOSIO JOSE ANGEL Y ANDRES DOMINGO", "BOTTA CARLOS ENRIQUE", "BOTTEGA FERNANDO", 
+        "BOUCHER DIEGO JAVIER", "BOVO EMILIANO ANDRES", "BOVO MARTIN OSCAR", "BOZICOVICH JUAN JOSE", "BOZICOVICH JUAN JOSE Y GUSTAVO", 
+        "BRAVI WALTER", "BRAVIN EDEL RICARDO", "BRIBAL AGRO S.R.L.", "BRIDGE HYDROGEN S.A.", "BRIGVAN S R L", "BRISSIO DIEGO MIGUEL", 
+        "BROGAR S.H.", "BRONZONE ROMAN NICOLAS", "BROTES VERDES S.R.L.", "BROWN GUILLERMO PAULINO", "BROWN Y SAGIORATO", 
+        "BRUNO ALEJANDRO EMILIO", "BRUNO HNOS S.R.L.", "BRUNORI SERGIO HERNAN", "BRUZZO CESAR EMILIANO", "BSI GROUP SAS", 
+        "BUCCI ARAYA JUAN CATRIEL", "BUENOS AIRES WELDING S.R.L.", "BUFALO SA", "BUFFA MARIO ALBERTO", "BUFFARINI FERNANDO ALBERTO", 
+        "BUJEDO RAUL SEBASTIAN", "BULONERA GENERAL PAZ S.R.L.", "BULONERA INDUSTRIAL GYM", "BULPLUS S.A.S.", "BUSTAMANTE KAREN", 
+        "BUSTAMANTE V. COMEDOR", "BUSTAMENTE OSVALDO ROSARIO", "BZ ARQ. S.A.S.", "C.G.B. SOCIEDAD ANONIMA", "CABIS S.A.S.", 
+        "CABRAL JOSE ALBERTO", "CABRAL JUAN ALBERTO", "CACCIAGIONI MAXIMILIANO", "CAGLIERO Norberto Benito", "CAGLIERO S.A.", 
+        "CAIMAN SA", "CAIRO MARIA ELSA", "CALLEJAS NORA VIRGINIA", "CALOS DE VIT DAMIAN", "CALOS DE VIT JOEL", "CAMAN SRL", 
+        "CAMARA INDUS METALURG CIMCC", "CAMILETTI HERNAN ELEUTERIO", "CAMPA ROGELIO ESTEBAN", "CAMPOS DANIEL", 
+        "CAMPOS SABHA ROBERTO ELIAS", "CAMPRA S.A.", "CANAVESE SEBASTIAN ALEXIS", "CANAVESIO JAVIER (Mitre)", "CANELLO S.A.", 
+        "CANOVAS DIEGO RAUL", "CANTERA DUMESNIL S A", "CAON ATILIO J Y CAON MIGUEL A SOC DE HECHO", "CAON JOSE ANTONIO", 
+        "CAPATAZ SAS", "CAPIZZONE SAS", "CAPPELLA HNOS SOC.CAP.I SECC.IV", "CARBALLO JONATHAN EMMANUEL", "CARELLI HNOS CARCARAÑA SRL", 
+        "CARLINI CLAUDIO DANIEL", "CARLOS LOMBAO Y ASOCIADOS SRL", "CARLOS MAINERO y CIA S.A.I.C.F.I.", "CARLOS ROSSETTI S.A.", 
+        "CARRIZO LUCIANO", "CARROCERIAS SALDIVIA SA", "CARROZADOS ROSANO S.A", "CARVEN PROD.INDUS. SRL", "CAS S.R.L.", 
+        "CASA SANTOS SRL", "CASARETO GUSTAVO ALFREDO", "CASSANI CLAUDIO DAVID", "CASTAGNO Y CIA S C C", "CASTELLANO SERGIO Y HENRY", 
+        "CASTELLANOS WALTER FABIAN", "CASTIGLIANO CRISTIAN FABIAN", "CASTRO NICOLAS DANIEL GERMAN", "CASTRO PAMELA ANAHI", 
+        "CASTRO VICTOR HUGO", "CATALUNYA VINS SRL", "CATELLI SA", "CATTANEO HNOS S R L", "CAVAGLIA FERNANDO HUGO", "CEDAR SA", 
+        "CEDIFE S.A.", "CELADA LUCAS GABRIEL (Ferremol)", "CELLTREX S A", "CEMENTADOS LAGUNA S.A.S.", "CENA LILIANA LUCIA", 
+        "CENCOSUD S A (VEA CORDOBA)", "CENTANNI CESAR LUIS", "CENTENA IVAN", "CENTENO HECTOR MIGUEL", "CENTRAL BULON VM S.A.S.", 
+        "CENTRO ACERO SRL", "CENTRO COMER,IND Y DE SERV MS JZ", "CEPEDA MIGUEL ANGEL", "CERAMICA SANTIAGO SOCIEDAD ANONIMA", 
+        "CERQUATTI JORGE PABLO", "CERRAMIENTOS Y ESTRUCTURAS SA", "CERRO S.A.S.", "CERUTTI GUSTAVO DANIEL", "CERUTTI PABLO MARCELO", 
+        "CERVECERIA BOJ S.A.", "CERVIGNI SERGIO JOSE", "CESCA SA", "C-FORCE S.A.", "CHATELAIN MARIA DEL ROSARIO", 
+        "CHIACER S.A.S.", "CHIALE HERMANOS S.R.L.", "CHIAVASSA ANTONIO SANTIAGO", "CHUBB SEGUROS ARGENTINA SA", 
+        "CIASTELINO MARIA SOLEDAD", "CILTON S.A.", "CIMA S.R.L", "CIMARELLI GONZALO RAUL", "CIMARELLI RODRIGO ARTURO", 
+        "CIMENTO S.A.S.", "CINALLI SERGIO DANIEL", "CINGOLANI GERMAN Y CINGOLANI GUILLERMO S.H.", "CINGOLANI JOSE IGNACIO", 
+        "CIPOLATTI ARGENTINO, S. Y C.", "CIPOLATTI ELISABETH C.", "CISTERNAS S.R.L.", "CIURCA MARIANO", "CIURCA MARTIN", 
+        "CLABUTOR SRL", "CLAUBE S.R.L.", "CLEMENTE MIGUEL ANGEL", "CLINICA DR LUIS GUERBEROFF S R L", "CLINICA PEDIATRIA Y NEONATOLOGÍA", 
+        "CLUB ATLETICO BIBLIOTECA Y MUTUAL ARGENTINO", "CLUB ATLETICO DEPORTIVO NORTE", "CLUCELLAS SA", "CMZ S.A.", "COLCOR S.A", 
+        "COLLA y Cia S.R.L.", "COLLOSI DIEGO", "COMAR CONSTRUCCIONES S.R.L.", "COMERCIAL D´ANNA", "COMETTO S A", "COMIDAS AL PASO", 
+        "COMIDAS CASERAS de ROBLES CLAUDIA", "COMINTEL SA", "COMISION NACIONAL DE ACTIVIDADES ESPACIALES", "COMISIONES LOLO", 
+        "COMPAÑIA DE SERVICIOS INDUSTRIALES MULTIPLES S R L", "COMSUR ONCATIVO S R L", "COMUNA DE SALADILLO", "COMUNA DE TORTUGAS", 
+        "CONARCO ALAMBRES Y SOLDADURAS S.A.", "CONCI HNOS. S.R.L.", "CONIFERAL S A", "CONSORCIO CAMINERO NRO 65", 
+        "CONSTRU- MIR SOCIEDAD DE RESPONSABILIDAD LIMITADA", "CONSTRUCCIONES METALICAS EL COLONO SA", "CONSTRUMUNDO S.A", 
+        "CONTIGAS SRL", "CONTIMIX SRL", "CONTRERA GRABRIELA YANINA", "CONTROLES MARCOS JUAREZ S.A.", "CONTROLPC ARGENTINA", 
+        "COOP AGR GAN CRUZ ALTA LTDA", "COOP AGRICOLA GANADERA DE JUSTINIANO POSSE LIMITADA", "COOP DE TRABAJO SIDNEY COOP LTDA", 
+        "CORBAG SRL", "CORCAM S.A.", "CORDOBA BEBE SRL", "CORDOBA JORGE HECTOR", "CORDOBA METAL S R L", 
+        "CORDOBA TRUCK SOCIEDAD POR ACCIONES SIMPLIFICADA", "CORMETAL S.A.", "CORNAGLIA ANALIA MABEL", "CORPAL", 
+        "CORRALON SAN MIGUEL S.R.L.", "CORREDORES VIALES SOCIEDAD ANONIMA", "CORREO ARGENTINO S.A.", "CORS EL ARCO CR61", 
+        "CORSI REPUESTOS S.R.L.", "CORTI DANIEL CEFERINO", "CORTI SA", "CORTONA Y PAUTASSO S A", "CORZANO AVILA MARIA JOSE", 
+        "COSTAMAGNA FABIAN", "COYSERV S. A.", "CRESCENTE SRL", "CRETTAZ DAMIAN LEANDRO", "CRIADO MAYRA ALEJANDRA", 
+        "CRIMARAL SAICFI", "CRIMASE S.A.S.", "CRIOLANI ALFREDO e HIJOS S.A.", "CRIPPA VIRGINIA", "CRISTIAN ELECTRICIDAD PESADA", 
+        "CROSETTI MARCELO Y CROSSETTI R", "CUASSOLO HORACIO RENE", "CUATRO HORCONES S.R.L", "CUATROISLAS S.A.S.", 
+        "CUBERLI HECTOR JOSE - INDUSTRIAS PAC", "CUELLO SERGIO ALEJANDRO", "CUELLO VERONICA", "CULASSO DAVID ALEJANDRO", 
+        "CULTIVAR SRL", "CYM TARPUY S. A.", "CYMCO S.R.L", "D ALESSANDRO JOSE NORBERTO", "DAC S. TECNICAS de D.A. Carnicero", 
+        "DAFONTE ULISES ERNESTO", "DAGA HUMBERTO ANDRES", "DAKI - KIRSTEIN DAMIAN", "DALA SRL", "DALAGI GROUP SA", "DANES S R L", 
+        "DANIEL CASTIÑERA Y CIA SRL", "DANIEL INGRASSIA", "DANIELE ANA MARIA", "DANIELE OMAR JUAN Y DANIELE ARIEL EDELMO", 
+        "DANTAS EQUIPAMIENTOS S.A.S.", "DANTE SERRA S.R.L.", "DARIO A. DELFABRO SRL", "DASSIE ANDREA", "DASSIE DANIEL ENRIQUE", 
+        "DAVID VICENTE TORRES", "DAWI SOCIEDAD RESPONSABILIDAD LIMITADA", "DAYCO ARGENTINA S A", "DBT S A", "DE GRANDE S.A.", 
+        "DE LA PROVISION S.R.L.", "DE LUCA JOHANNA", "DEAL S.A.", "DEALBERA HNOS. S.A.", "DEBENELUX SRL", 
+        "DECA INGENIERIA Y CONSTRUCCIONES S.A.S.", "DECAFIP SOC RESP LTDA", "DECORTE DANIEL ENRIQUE", "DEDICH SARA", 
+        "DEHEZA SOCIEDAD ANONIMA INDUSTRIAL COMERCIAL FINANCIERA INMOBILIARIA", "DEL BIANCO MARCO DARIO", "DEL BOCA VICTOR ALBERTO", 
+        "DEL FEDERICO EDGARDO JORGE", "DEL FEDERICO GERMAN", "DEL- MEL", "DELALOMA SA", "DELCRE HNOS. S.A.S.", 
+        "DELFEDERICO GUILLERMO ARIEL", "DELIA MIGUEL ANGEL", "DELLA ROSA MARIO ALBERTO", "DELLA SANTINA ROLANDO MARTIN", 
+        "DELMONTE AGUADA SAS", "DELPINO GUSTAVO NICOLAS", "DEM S.A.", "DEMETER CORP SOCIEDAD ANONIMA", "DEMY - CAR S. R. L.", 
+        "DENIMED S.A.", "DEPETRINI HERNAN JOSE", "DESTEFANIS NANCY", "DEVENIR GROUP SOCIEDAD POR ACCIONES SIMPLIFICADA", "DEVOL SA", 
+        "DFLEX ARGENTINA S.A.S", "DI BENEDETTO EDUARDO ANTONIO", "DI BIAGGI DAMIAN NICOLAS", "DI CARLOS ALEJANDRO ALFONSO", 
+        "DI GIUSTO SILVA EMILIANO LUIS", "DI MAURO MARIANO GASTON", "DIAGNOSTICO AVELLANEDA SRL", 
+        "DIAGNOSTICO POR IMAGENES MARCOS JUAREZ SA", "DIAZ GERARDO", "DIC ARGENTINA SA", "DICLAS S.A.", "DICON SRL", "DIIMA SRL", 
+        "DILDA ARIEL", "DIMA MONTAJES INDUSTRIALES S.A.S.", "DIMANCHE PANIFICADOS SRL", "DINOSAURIO S.A.", "DIPRIN SA", 
+        "DIRIGE SA", "DISCAR S.A.", "DISEGNO SOFT S.R.L.", "DISPERATI DARIO EZEQUIEL", "DON ALFREDO SRL", "DON BRANDINO LOGISTICA SRL", 
+        "DON EDUARDO S.R.L.", "DON EMILIO SRL", "DON HECTOR SA", "DON JUAN S. A. S.", "DON LALO S.R.L.", "DON PIBE S.R.L.", 
+        "DON RAÚL", "DONATO FERNANDO", "DONELLI ROSANA RAQUEL", "DOSI S.A.S", "DUBRA ULISES MARTIN", "DUPRAZ NESTOR MARCOS", 
+        "DURANTE CARLOS HORACIO", "DURELLI PATRICIO", "DYNAMIS SRL", "E GHERARDI E HIJOS SOCIEDAD ANONIMA", 
+        "ECHEGARAY GUSTAVO MARCELO", "ECHIS JULIO CESAR", "ECOCOMPANY S.A.S.", "EDEN Y PABLO SARACCO", "EDGARDO DANIEL ROVETTO", 
+        "EDUARDO H PEREZ Y HNOS S A", "EEP S.A", "EFEYCE SRL", "EFJU-METAL S.A.S", "EL CAMPERO S.A.", 
+        "EL CANDUCHO II S. CAP I SECC IV", "EL FARO SOLUCIONES S.A.S. S. A. S.", "EL FIERRO S.R.L.", "EL GRAN OMBU S A", 
+        "EL HUGUITO FERRETERIA S.A.S.", "EL INSTITUTO FOTOCOPIAS", "EL NORTE SA CIA DE SEGUROS", "EL NUEVO CANDUCHO SOCIEDAS SIMPL", 
+        "EL PINGUINO SRL", "EL RELOJ S. R. L.", "EL SOLDADOR DE LORENA SIBONA", "EL TREBOL CARNES SAS", "ELECTRODOS CORDOBA S.C.", 
+        "ELECTROMECANICA DICK COSTANTINO S.A.", "ELEKTROTHERMIT ARGENTINA S.R.L.", "ELIA ALEJANDRA MERCEDES", "ELIAS YAPUR S.A", 
+        "ELIOVAC SA", "ELTA TRANSPORTES S.R.L.", "ELZAURDIA MARCOS DANIEL", "ELZAURDIA PABLO ALBERTO", "EMBALAJES MERCOSUR S.R.L.", 
+        "EMFA AGUA SODA S.A.S.", "EMMSA S.R.L.", "EMPRENDIMIENTO INDUSTRIAL MEDITERRANEO S. A.", "EMPRESA CONSTRUCTORA DELTA SA", 
+        "ENCODE S.A.", "ENEMENT S.A.S.", "ENERTRAC S.A.", "ENGRAMAQ S.R.L.", "ENKI CONSTRUCTORA S. A. S.", 
+        "ENTE INTERMUNICIPAL RUTA PROV. Nº6", "EPEC", "EQUIPOS AGRO VIALES S.A. TBEH", "ESAC MONTE BUEY SA", "ESCAGRO SRL", 
+        "ESCALA CONSTRUCCIONES S R L", "ESCALANTE ALBORNOZ LUIS GERARDO", "ESCOR METALURGICA SRL", "ESDH S.A.", 
+        "ESER RIVADAVIA S.R.L", "ESER SA", "ESPELETA CARLOS", "ESPELETA NORBERTO SEBASTIAN", "ESPIL MARCELO ARIEL", 
+        "EST. METALURGICOS ONCATIVO", "EST.MET. CARLO SACILOTTO E HIJOS S.", "ESTERNIOLO HORACIO ALBERTO", "ESTILO DOMINGO SAS", 
+        "ESTRUCTURAS SUDESTE SRL", "ESTRUCTURAS VEGA SRL", "ESTRUGAP S.R.L.", "ESTUDIO BUCEO SAS", "ESTUDIO TECNICO INDUSTRIAL S.R.L.", 
+        "EUROATLANTICA SA", "EXFAKO SA", "F.E.M.FABRICACIONES ELECTROMECANICAS S.A", "F2J TECHPLAST S. A.", "FABER AXEL ELIAS", 
+        "FABIAN GUZMAN DERQUI", "FABRICA DE MOTORES ORIPON S R L", "FABRICACIONES MILITARES SOCIEDAD DEL ESTADO", 
+        "FABRICCINI EDUARDO CRISTIAN Y FABRICCINI ENZO VICENTE", "FABRIL XIU SOCIEDAD ANONIMA", "FABRINOR S.A.", 
+        "FABRO OSCAR ALBERTO", "FADESI S.R.L.", "FADICAD S A", "FALCIGLIO DIEGO MARTIN", "FALCO LISANDRO OSVALDO", 
+        "FANTINI Y CIA S.A.", "FARRANDO DANILO", "FARRAS MARIANA INES", "FASANO CONSTRUCCIONES S.A.S.", "FASZZESKI IVAN GUILLERMO", 
+        "FATTORELLI CESAR LUIS", "FATTORELLI JAVIER GUSTAVO", "FAUDA DIEGO ARIEL", "FAURECIA SISTEMAS DE ESCAPE ARGENTINA S.A.", 
+        "FAVARO FEDERICO", "FAVERO HORACIO ARIEL", "FAVERO JUAN JOSE", "FAVOT SA", "FAVRO DANIEL", "FAZZI MARISA GLADYS", 
+        "FDC DISEÑOS & DESARROLLOS SRL", "FEBO COMBUSTIBLES S.R.L.", "FEBRA S. R. L.", "FELIPPA NICOLAS FERNANDO", 
+        "FERESIN WALTER y GUSTAVO S.H.", "FERIOLI SA", "FERNANDEZ HNOS (CORRAL DE BUSTOS)", "FERNANDEZ HNOS SA", "FERNANDEZ JOAQUIN", 
+        "FERNANDEZ MARCELO ALEJANDRO", "FERNANDEZ ROBERTO J Y GONZALEZ RICARDO D", "FERNANDEZ SILVANA ANDREA", "FERNANDO CERUTTI", 
+        "FERNANDO DANIEL SASIA SAS", "FERRANDO Y FERRANDO S.R.L.", "FERRARI FERNANDO OSCAR Y VILABOA ROMINA SOL S. CAP I SECC IV", 
+        "FERRERO FACUNDO", "FERRERO JOSE LUIS", "FERRETERIA COSTANTINO S.R.L.", "FERRETERIA EL SOTANO S.A.", "FERRE-TEROS S.R.L.", 
+        "FERREYRA ANA LIA VANESA", "FERREYRA WALTER ALEJANDRO", "FERTEC S.A", "FI REPUESTOS", "FICETTI VIVIANA M. (FERRETERIA CENT", 
+        "FIDECOMEX S A", "FIDEICOMISO DE ADMINISTRACION CUNEO", "FIDEICOMISO PEYRANO CILINDROS", "FIDESUR S.A.", "FILIPI JOSE LUIS", 
+        "FILIPPA FRANCO GABRIEL", "FILIPPA JUAN CARLOS Y FILIPPA RUBEN CARLOS", "FILIPPINI FEDERICO ANDRES", "FILIPPINI JORGE", 
+        "FINNEGANS S.A.", "FIORI S.A.", "FLORENCIA AZONA S.A.S.", "FLUIDOS SA", "FOLDER BOVEM S.R.L.", "FONDA MENDOZA SA", 
+        "FONSECA CARLOS NOLBERTO", "FONT JOSE LUIS", "FONT OSCAR PEDRO", "FOOD CORNER S.A.", "FORESTO VIVIANA LORENA", 
+        "FORJAMEC S.R.L", "FORMENTI RAMIRO ANDRES Y ESPOSTO MAXIMILIANO RODRIGO", "FORMULA M S.A.", "FORNERIS MATIAS MIGUEL", 
+        "FOZZATTI ARTURO", "FRAGA S.R.L.", "FRANCESCHI ELENA", "FRANCH FREDY JESUS", "FRANCHI DIANA MIRYAM (PROMET)", 
+        "FRANCISCO PAULO VIGLIANCO E HIJOS SOCIEDAD ANONIMA", "FRANCO FABRIL SA", "FRANCO RESTO", 
+        "FRANDINO MIGUEL, VICTOR, DARIO Y DANIEL", "FRANLI SOCIEDAD POR ACCIONES SIMPLIFICADA", "FRARESSO ACTIS RAFAEL ANDRES", 
+        "FRATTARI JOSE LUIS", "FRATTIN MIGUEL ANGEL", "FRAVEGA S A C I E I", "FREDIANI FERNANDO PAOLO", "FREGUGLIA CARPAS S.A", 
+        "FRENOS COLOMBO S.R.L.", "FRIGORIFICO GENERAL DEHEZA SA", "FRIO CLUB SAS", "FRISSOLO GONZALO", 
+        "FRUSSO MAQUINAS EMBOTELLADORAS S R L", "FUACE S.A", "FUNDACION HOGAR PARA LA TER. EDAD Y", "FUNDICION MIGUEL S.R.L.", 
+        "FUNDICION SANTA CATALINA S.A.", "FUNDICIONES DON MATEO S.R.L.", "FUSSETTI", "G PAULTRONI METALURGICA S.A.S.", 
+        "G Y R ENERGIA SRL", "G Y R SRL", "GAGLIARDO AGRICOLA GANADERA S.A.", "GAGNOTTO BRAIAN TOMAS", "GAGNOTTO KEVIN AGUSTIN", 
+        "GAIERO MARIA ROSA SILVANA", "GAITAN NICOLAS ALEJANDRO", "GALA ANGELICA SOLEDAD", "GALA GAR ARGENTINA SRL", 
+        "GALATI CLAUDIO, GALATI EDGARDO Y SENSACORE DIEGO", "GALLARA Y CIA. S.A.", "GALLI CLAUDIO", "GALLO LEANDRO DAVID", 
+        "GALLO Y MANCA S R L", "GANADERA SANTA FE S.A.", "GANFENG LITIO ARGENTINA S.A", "GAÑO JACQUELINE", "GAÑO MERCEDES DEL CARMEN", 
+        "GARAY SEBASTIAN ROQUE", "GARCIA ARIEL JOSE", "GARCIA FEDERICO GERMAN", "GARCIA JOSE ALFREDO", "GARCIA LEANDRO OMAR", 
+        "GARCIA MARIA JOSE", "GARCIA RICARDO ANGEL", "GARCIA VERONICA ANAHI DEL VALLE", "GARCIA Y OLIVERO", "GARMENDIA MARIA EMILIA", 
+        "GAROLA SERGIO DAVID", "GAS CARBONICO CHIANTORE S.A.I.", "GAS NATURAL COMPRIMIDO VILLA MARIA S A", "GASES E INSUMOS S. R. L", 
+        "GASES Y MATERIALES S.R.L.", "GASES Y SOLDADURAS S. A.", "GASION GANDINI ROBERTO MANUEL", 
+        "GASOLE SOCIEDAD POR ACCIONES SIMPLIFICADA", "GASPARETTI MARIA LUISA", "GASTALDI HERNAN DARIO", "GATTELET ARIEL SEBASTIAN", 
+        "GATTI S.A.", "GATTI S.R.L", "GATTIFERR S.A.S.", "GATTO HERMANOS S.H.", "GAUNA DIEGO ALBERTO", "GAY ROBERTO CARLOS", 
+        "GBH HOTEL", "GEGO SRL", "GELT S.A.S.", "GELVEZ SOCIEDAD DE RESPONSABILIDAD LIMITADA", "GEMINIS S A", "GENERAL STOCK S.A.S.", 
+        "GENIAL SA", "GENTA DANIEL", "GENTILI MARIA DE LAS MERCEDE", "GERBAUDO GROSSO AGUSTIN MARCEL", "GERBIDO GROUP S.A.", 
+        "GERGOLET AGRICOLA S.A", "GERMAN SCARAFIA Y JAVIER SCARAFIA", "GERVASONI MARCELO Y ROJAS", "GESTAMP CORDOBA SA", 
+        "GH GERENCIAL SA", "GHELLI MARCELA", "GHIBAUDO JORGE DANIEL", "GHIOTTI S.A.", "GHIRARDI FRANCISCO", "GIAVENO MANUEL", 
+        "GIECO - AMPER - IVECOR - CONSORCIO DE COOPERACION", "GIESBRESHT FRIESEN PETER", "GIMETAL S.R.L.", 
+        "GIOANNINI ANIBAL OSCAR", "GIORDANI ALEJANDRO LAUREANO - WIRENET", "GIORDANO JORGE", "GIORGI FERNANDO JUAN", 
+        "GIORNO MARCELO JAVIER", "GIRARDO JUAN LUIS", "GI-RE S.A.", "GIULIANI FERNANDO NICOLAS", "GL OLEOHIDRAULICA SRL", 
+        "GMRA S. A. U.", "GMRS S.A.", "GNC AU VILLA MARIA SRL", "GNC CRUZ ALTA SRL", "GNC ESCOBAR SA", "GODOY JESICA AGUSTINA", 
+        "GOFFI MARCELO", "GOGGIANO ARIEL EDUARDO", "GOIRAN ANDRES ROQUE", "GOMERIA EL NEGRO de PEREYRA BLANCA", "GOMERIA EMANUEL", 
+        "GOMEZ & SAMPA S.A.S.", "GOMEZ EZEQUIEL GERMAN", "GOMEZ MARINA SOLEDAD", "GOMEZ VERONICA MARICEL", "GOMEZ WALTER LEONARDO", 
+        "GONELLA JUAN JOSE", "GONTERO FRANCO CARLOS", "GONZALEZ FABIAN AMBROSIO", "GONZALEZ NORMA BEATRIZ", "GONZALEZ TOMAS", 
+        "GORLA RODRIGO FRANCISCO", "GOTTA GRUPO DE SERVICIOS S.R.L.", "GRANDIS FERRETERIA S. A.", "GRANJAS DEL CENTRO S A", 
+        "GRASSANI Y CIA SRL", "GRASSMANN SA", "GREENLIFE CONSTRUCTORA S.A.S.", "GRELLA JOSE MARIA", "GRINPA S.A.S.", 
+        "GROGNOLETTI, PABLO E. Y ALVARO R. S.S. SECC. IV S. CAP I SECC IV", "GRUPO ASA S.A.", "GRUPO BIGLIONE SRL", 
+        "GRUPO CHESCO S.A.S.", "GRUPO GLOBAL S.A.S.", "GRUPO LINDE GAS ARGENTINA SOCIEDAD ANONIMA", "GRUPO MEISTER S.A.", 
+        "GRUPO MONDINO S.A.S.", "GRUPO PERETTI SAS", "GRUPO QUIMICO S.R.L. PBA QUIMICA EN LIMPIEZA", "GRUPO REGAN S.R.L.", 
+        "GRUPO ROLSOL SRL", "GRUPO VR SOCIEDAD DE LA SECCION IV LGS", "G-TEK SOCIEDAD SIMPLE", "GUARDATI GUSTAVO ADOLFO", 
+        "GUARDIOLA JUAN JOSE (ELECTRICIDAD MJ)", "GUBINELLI ANGEL Y RENÉ", "GUBINELLI RENE ABEL", "GUDIÑO ADRIAN DAVID", 
+        "GUERRA SHIRLEY DAIANA", "GUIDI PATRICIO HERNAN", "GUIFA SOCIEDAD SIMPLE", "GUIO JOSE ISRAEL", "GUSTAVO CANO NEUMATICOS", 
+        "GUSTET MAURICIO DANIEL", "GUTIERREZ AGUSTINA", "GUTIERREZ HECTOR DARIO", "H. Y R. TUTTOLOMONDO", 
+        "HABAT CONTANCIO GABRIEL", "HAIZEA SICA SA", "HAROIAN IGNACIO ANDRES", "HASA S.A.", "HAUSE MOBEL SA", 
+        "HECTOR CODINI S.A.", "HECTOR F. HOLMANN", "HEGI HUGO RUBEN", "HELACOR SA", "HELVETICA S.A.", "HERCARL REPARACIONES S.R.L.", 
+        "HEREDIA RODOLFO GABRIEL", "HERMANOS LAGUZZI S.A.S.", "HERMANOS RUBBINO - ALPINA S.A.S.", "HERMES R. GUARESCHI SRL", 
+        "HERNANDEZ CAMILA", "HERNANDEZ DIEGO PABLO", "HERRERA JAVIAR ANGEL", "HERRERA SOLEDAD ANAHI", "HIDRAR SRL", 
+        "HIDRON HIDRAULICA S.A.S.", "HIJOS DE ROGELIO NARDI", "HILLOTTE ADALBERTO", "HIPERMAQ S.R.L.", "HYDROM OLEODINAMICA SRL", 
+        "I. T & T. ARGENTINA S A", "I.A.N. S.A.", "IGOUNET JORGE IGNACIO", "IKIGAI SERVICIOS SRL", 
+        "IL-FERRO SOCIEDAD DE RESPONSABILIDAD LIMITADA", "IMMAQ S.A.S.", "IMPAGRO SRL", "IMPLECOR SA", "IMPLEMENTOS INDUSTRIALES SRL", 
+        "IMPLEMENTOS MAR-MEL SRL", "IND. MET. SEMET S.A", "INDAIRE S.R.L.", "INDI SA", "INDIGO LUMIERES S.A.S.", "INDUBOL S.A.", 
+        "INDUCOR PROD. METALURGICOS SRL", "INDUMI S.A.S", "INDUMIX S.A.", "INDUS BELL SRL", "INDUSTRIA CAILLET BOIS", 
+        "INDUSTRIA DAGA S.A.", "INDUSTRIA D'ASCANIO S.R.L.", "INDUSTRIA LAM S A", "INDUSTRIA METALURGICA ANDI S.A.", 
+        "INDUSTRIA METALURGICA FONTANA S.R.L.", "INDUSTRIA METALURGICA ROSSMET SRL", "INDUSTRIAS ANTRI S. R. L.", 
+        "INDUSTRIAS BENZI S.R.L.", "INDUSTRIAS BTEC SA", "INDUSTRIAS CEN S.A.", "INDUSTRIAS CICAM S.A.S.", 
+        "INDUSTRIAS COMOFRA S.R.L.", "INDUSTRIAS CORMETAL S.A.", "INDUSTRIAS EL INCA SRL", "INDUSTRIAS ENA SRL", "INDUSTRIAS ERCA S A", 
+        "INDUSTRIAS FAVORITO S.A.", "INDUSTRIAS FRAGAR SA", "INDUSTRIAS GALLO S.A.", "INDUSTRIAS JED S.R.L.", "INDUSTRIAS JEP S. R. L.", 
+        "INDUSTRIAS MARCELINI S.A.", "INDUSTRIAS MECAR S. R. L.", "INDUSTRIAS METALURGICA PESCARMONA SA", 
+        "INDUSTRIAS METALURGICAS FRANCISCO ARRIOLA E HIJOS S.A", "INDUSTRIAS METALURGICAS T.C.F. CORD", "INDUSTRIAS MONTECOR S.R.L.", 
+        "INDUSTRIAS PAMPA UNO S. A.", "INDUSTRIAS PAOLUCCI SAS", "INDUSTRIAS PARACOL SA", "INDUSTRIAS PIERSANTI S.A.", 
+        "INDUSTRIAS PROCOR SOCIEDAD DE RESPONSABILIDAD LIMITADA", "INDUSTRIAS SORMAT SRL", "INDUSTRIAS TORREGGIANI S.A.", 
+        "INEL FERRETERIA S.A.S.", "INFANTE PABLO ANDRES", "INFOREST S.R.L.", "ING. MORI Y ASOCIADOS S.R.L.", "INGEMAR S.A.", 
+        "INGERSOLL ARGENTINA S.A.", "INHIA SA", "INIBACON S.A.S.", "INMET S.R.L.", "INNOFLEX S.R.L.", "INOX SRL", "INOXA S.A", 
+        "INPOLCOR S.R.L.", "INSOLIND S.A.", "INST ALL SRL", "INTELMEC INGENIERIA SA", "INTER SIGN S.A.", 
+        "INVERNIZZI CARLOS NATALIO Y BACCALA CLAUDIO ROMAN", "INVESTA CAIMAN SA", "IPSAN S.A.", "IRAZUZTA HNOS SRL", "ISILAR S R L", 
+        "ISOWEAN S.A.", "ISPIDE CECILIA", "ISPIDE PABLO ESTEBAN", "ISSIDORO ERNESTO GUSTAVO", "ITALBO S R L", "IVC SA", "IVECOR S.A.", 
+        "IVM INGENIERIA SOCIEDAD POR ACCIONES SIMPLIFICADA", "J&G LOMBARDICH SA", "J. Y S. CONTIGIANI Y CIA. S.C.", 
+        "JAIME Y MARCHISIO S.R.L", "JALIL MARUN ANTONIO", "JANUZZI PABLO DANIEL", "JCB GROUP SRL", "JCM S.A.S.", "JESM S.A.S.", 
+        "JL MADERAS SOCIEDAD ART 21. LEY 19.550", "JLC INGENIERIA SRL", "JLS AGROMAQUINARIAS S.A.S", 
+        "JM & CIA SOCIEDAD POR ACCIONES SIMPLIFICADA", "JM SERVICIOS S.R.L.", "JMV ASOCIADOS S.A.S.", "JOMALU S.A.", 
+        "JORGE ALBERTO CASO S.A.", "JORGE GIORGI SOCIEDAD ANONIMA", "JORGE LIBRA SA", "JORGE PIRRO S R L", 
+        "JORGE Y HERNAN DE GRANDE SRL", "JORVIC SA", "JOSE M ALLADIO E HIJOS S A", "JPC OIL SRL", "JUAN M. SPADARO", 
+        "JUAN MARIO ESPAÑON S.A.", "JUAN NAVARRO E HIJO S.A.M", "JUAN PABLO Y MARTIN LAMBERTUCCI SRL", 
+        "JUAREZ BRIAN CLAUDIO (HIPER FERRETERIA)", "JUAREZ INDUSTRIA METALURGICA SA", "JUAREZ MIGUEL ANGEL", "JUAREZ RICARDO RUBEN", 
+        "JULIETA RODRIGUEZ", "JUST IN TIME S.R.L.", "KAMLOFSKY MIGUEL ANGEL", "KAPLUK ARMANDO ANGEL", "KC ROLA S.R.L.", 
+        "KER HOTELES", "KETRA SRL", "KILOMETRO 352 SRL", "KITEP S.A.S.", "KLINGSPOR ARGENTINA SRL", "KM 330 COMBUSTIBLES SAS", 
+        "KOMPASS SRL", "KONJUH AGROINDUSTRIAL SRL", "KONJUH HNOS Y CIA SA", "KORTE Y KORTE S.A.", "KOUSAL S A", 
+        "KUARZO DISEÑO Y CONSTRUCCION S.A.S", "KUZMICIC JORGE G. Y KUZMICIC MIRKO", "LA ACADEMIA 2 S.R.L.", "LA AGRICOLA DE LOS SURGENTES CL", 
+        "LA ANGELITA S.A.S.", "LA BALLESTA SRL", "LA CAMIONERA MENDOCINA SOCIEDAD DE RESPONSABILIDAD LIMITADA", "LA CUARTA S.A.", 
+        "LA ESQUINA IMPERIAL SRL", "LA ESTACION BAR Y COMEDOR", "LA EXELENCIA SRL", "LA JOAQUINA S.A", "LA MARCA S. A. S.", 
+        "LA PIPA S.R.L.", "LA ROTONDA S.A.S.", "LA SEGUNDA", "LA SEVILLANITA TRANSPORTE", "LA SOFIA S.R.L", "LA TIENDA DE JUAN S.A.S.", 
+        "LA TORRE S.R.L.", "LA VILLA APART HOTEL", "LACTEOS PREMIUM S.A", "LAGUER S.A.S.", "LAMOTHE PEDRO ENRIQUE", 
+        "LANCELLOTTI DIEGO MARCELO", "LANCIONI FABIAN SANDRO", "LAND OIL SRL", "LAO PROYECCIONES S.A.S.", "LAPENTA S.R.L", 
+        "LAPEÑA ANGEL GABRIEL", "LAS DOS VALLES SOCIEDAD POR ACCIONES SIM", "LAS MARTANA SA", "LASER Y DECO S.A.", 
+        "LASO AGRO EN FORMACION SRL", "LASPA-CORT S.R.L.", "LASSO S.A.", "LATINOAMERICA SOC RESP LTDA", "LATTANZI ALFREDO", 
+        "LAURET SECULINI BRISA BELEN", "LCF AGROSERVICIOS S.A.S.", "LE COURT S.A.S.", "LEAF AGROTRONIC S.R.L.", 
+        "LECLEREG LEANDRO LUIS", "LEDESMA HECTOR FABRICIO", "LEGUIZAMON ADRIAN", "LEGUIZAMON EMILIO MARTIN", 
+        "LEGUIZAMON GERMAN GABRIEL", "LEMAIRE EDUARDO JAVIER", "LENARDON SILVINO FELIX", "LENCINA BENJAMIN JESUS", "LEO-COR S.R.L", 
+        "LEO-MAR SRL", "LEONE FEDERICO Y LENCINA BENJAMIN", "LERDA EDUARDO JOSE", "LEUCA LUIS ALBERTO", "LEVA CARLOS ANIBAL ANGEL", 
+        "LEVENDIS S.A.S.", "LIMONTI IGNACIO ALFREDO", "LINARES OSCAR ALBERTO", "LOPEZ FERNANDO ALBERTO", "LOPEZ GABRIEL", 
+        "LOPEZ GONZALO DAVID", "LOPEZ HECTOR MARTIN", "LOPEZ HNOS S R L", "LOPEZ JOSE LUIS", "LOPEZ LEONARDO NAHUEL", 
+        "LORAM SERVICIOS SRL", "LORENZATI JORGE DANIEL", "LOS GALGOS CONSULTORES", "LOS GRINGOS SRL", "LOVERA DANIEL", 
+        "LUCAAL SOCIEDAD DE RESPONSABILIDAD LIMITADA", "LUCAM S A", "LUCERO CLAUDIO ABEL", "LUCERO RUBEN ADRIAN", "LUCIA SRL", 
+        "LUCIANI HNOS y RUANI SA", "LUCIANI OMAR VICTOR", "LUCIANI OSCAR ANTONI", "LUCIEMA S.A.S.", "LUCSAN S.R.L.", "LUICO S.A.", 
+        "LUIS A CARRIZO Y CIA SRL", "LUIS J. D. SCORZA Y CIA. S.A.", "LUJAN MONICA ALEJANDRA", "LUNA NORBERTO ALEJANDRO", 
+        "LUQUE CLAUDIO CESAR", "LUQUE JUAN RAUL ELADIO", "LUX LOGISTICS SA", "LV CARGAS SAS", "M Y C S. CAP I SECC IV", 
+        "M Y P FUNDACIONES ESPECIALES S A", "M.E.G. TALLER METALURGICO SAS", "M.M.I. S.A.S.", "MA AR ACRILIC SRL", "MAB ARGENTINA SRL", 
+        "MAC ENERGIA S.R.L.", "MACAGNO ANDREA SANDRA", "MACCARI SRL", "MACCHIAVELLI RAUL ALEJANDRO", "MACRIAL S. R. L.", 
+        "MADERERA SAN JOSE SRL", "MADERPAR SRL", "MAGAL S.R.L.", "MAGI FRANCO NICOLAS", "MAGI LUCIANO JAVIER", "MAGNUDEL S.A.S.", 
+        "MAGRINI JOSE LUIS", "MAIFER S.R.L.", "MAINERO RICARDO ARIEL", "MAIZ POP SA", "MAIZCO SAIyC", "MAJOR IMPLEMENTOS S.A.S.", 
+        "MALANO MARCOS NICOLAS", "MALDONADO BURGOS MARIA CANDELA", "MALON SRL", "MAMASU S.R.L", 
+        "MAN SER SOCIEDAD DE RESPONSABILIDAD LIMITADA", "MANA NAHUEL", "MANESCOTTO GERARDO SEBASTIAN", 
+        "MANESCOTTO SOCIEDAD POR ACCIONES SIMPLIFICADA", "MANO NELVA TERESITA", "MANSILLA MARIO ALBERTO", "MANSILLA OSCAR", 
+        "MANTEGARI FERNANDO MIGUEL", "MANUFACTURAS LOS ANDES S.A", "MANZI HNOS SA", "MANZUR MELISA DEL VALLE", "MAQCONMETAL SRL", 
+        "MAQUINAS AGRICOLAS OMBU S.A.", "MARAMARCO ANGEL RAMON", "MARAMARCO JUAN CARLOS", "MARCANTONI ROBERTO CARLOS", 
+        "MARCANTONIO CARLOS", "MARCELINO BOTACIN", "MARCELLINO JOSE ALBERTO", "MARCELO MAINERO", "MARCELO Y SERGIO SACILOTTO S.H.", 
+        "MARCHETTI BRUNO IVAN", "MARCHETTI CARLOS ALBERTO", "MARCHETTI CLAUDIO ANTONIO", "MARCHETTI ROQUE", "MARCIBUR S R L", 
+        "MARCLO S.R.L.", "MARCONI MARCELO ALBERTO", "MARIA BELEN S.A.", "MARIANA R. VOLPI", "MARINI JAVIER OMAR", 
+        "MARIO CHIALVO Y CIA S.R.L.", "MARIO FRANCISCO LESSIO Y JUAN ALBERTO LESSIO", "MARIO TANZI SA", "MARISA S.A", 
+        "MARMAI DANIEL ARMANDO", "MAROSSERO MARTIN ALBERTO JESUS", "MARTCOL FOODS SAN FRANCISCO S.A.S.", 
+        "MARTELLOTTO FERNANDO JUAN (FERREMAR)", "MARTIN AUGUSTO JOAQUIN", "MARTIN GOFFI", "MARTIN VIVIAN DARIO", "MARTINA ALBERTO", 
+        "MARTINA JUAN ANGEL", "MARTINATTO S.A.", "MARTINAZZO EZEQUIEL", "MARTINEZ AGUILAR DIEGO ADRIAN", "MARTINEZ ALBERTO ANGEL", 
+        "MARTINEZ ANDRES O. Y GERMAN N", "MARTINEZ BRIAN EZEQUIEL", "MARTINEZ CARLOS ALBERTI", 
+        "MARTINEZ EDUARDO ANGEL Y DANIEL ALBERTO", "MARTINEZ FRANCO ENRIQUE", "MARTINEZ RAMON ESTEBAN", "MARTINEZ SERGIO MARCELO", 
+        "MARTINI DAVID DANIEL", "MARTINI MARCELO CARLOS", "MARTINI MARIO MARCELO", "MARTOLIO NEUMATICOS SRL", 
+        "MASTER GEARS SOCIEDAD ANONIMA", "MASTIL SOCIEDAD ANONIMA", "MATERIAL FERROVIARIO SA", "MATERLEC", "MATJAZIC CECILIA SOLEDAD", 
+        "MATTALIA WALTER", "MATTIAZZI Y CIA SRL", "MAURILLI JAVIER GUSTAVO", "MAURIZIO ARIEL ALBERTO", "MAXIMO BAUDUCCO S.A.C.I.F.", 
+        "MAYOR TOBIAS AGUSTIN", "MAZZA CARLOS HUGO", "MAZZA RUBEN DARIO", "MAZZIERI JORGE JOSE JUAN", "MBS AGROINDUSTRIAS SRL", 
+        "MECAM S.R.L", "MECANICA WALTER", "MECTRIAL S.R.L.", "MEDELINOX S.A", "MEGABYTE COMPUTACION S.R.L.", "MEGADIST SRL", 
+        "MEGATECH ESTRUCTURAS S.A.S", "MEIER FABIO RICARDO", "MENAPACE INGENIERIA S.A.S.", "MENAPACE SILVIO FERNANDO", 
+        "MENDEZ LEONEL", "MENDEZ NICOLAS NAHUEL", "MERCADOLIBRE S.R.L.", "MERCOL SILVINA ANDREA", "MERIGO FRANCO EDGARDO", 
+        "MERLO DARIO JOSE", "MESSA JULIAN DANILO", "MESSA MATIAS OSCAR", "MESSANA CRISTIAN", "METAL DEL BLANCO S.R.L.", 
+        "METAL DEL SUR S.R.L. S. R. L.", "METAL DESIGN SRL", "METAL MAX ROSSETTI S.A.", "METAL NOET S.R.L.", "METAL PILAR S.A.", 
+        "METALCAST S. R. L.", "METALCOR S A", "METALDYD S. R. L.", "METALFOR S.A.", "METALFRANCH S.R.L.", 
+        "METALGROSS ASOC POR ACCIONES SIMP.", "METAL-PLAT S. A. S", 
+        "METALURGICA C.G.A. SOCIEDAD DE HECHO DE VERDELLI ARIEL ,MORI ROSSI GERMAN Y MOYANO CLAUDIO SOCIEDAD", "METALURGICA 19 SRL", 
+        "METALURGICA ACOSTA GAIDO ROSA G", "METALURGICA ARGENTINA SRL", "METALURGICA B.M.B. S.A.", "METALURGICA BELLI SAS", 
+        "METALURGICA CAIRO S.A.S.", "METALURGICA CAMPERO SRL", "METALURGICA CAVION S.A.", "METALURGICA CEIBO SRL", 
+        "METALURGICA CELE SA", "METALURGICA CINALLI S. A. S.", "METALURGICA CIRAVEGNA S.A.S.", "METALURGICA DEL CENTRO SRL", 
+        "METALURGICA DUTTO HNOS SAS", "METALURGICA DYMEC - CZECH GERMAN CLAUDIO", "METALURGICA ED MA SRL", "METALURGICA HAV S.R.L.", 
+        "METALURGICA HUGO QUERO S.R.L", "METALURGICA INMEPA S.R.L.", "METALURGICA JAMA S.A.", "METALURGICA LUMEVA S.A.", 
+        "METALURGICA MARCOS JUAREZ", "METALURGICA MAURO SRL.", "METALURGICA MICELLI S.A", "METALURGICA NADAYA S R L", 
+        "METALURGICA ONCCOR S.R.L.", "METALURGICA PAZ S.R.L.", "METALURGICA RAPACHIANI S.R.L.", "METALURGICA RG SAS", 
+        "METALURGICA RIBBA SAS", "METALURGICA RIO SEGUNDO S.R.L.", "METALURGICA SAN VICENTE SRL", "METALURGICA SAR SA", 
+        "METALURGICA S-B SRL", "METALURGICA SERGIO STRAPAZZON S.R.L.", "METALURGICA TESIO SA", "METALURGICA TORCEN S.R.L.", 
+        "METALURGICA WALVAN S R L", "METRO VIAL SRL", "MEYER ADRIAN CARLOS", "MEYER ALEJANDRO MARTIN", "MEYER JORGE ADOLFO", 
+        "MEYER LIPSCHITZ SRL", "MG MANAGEMENT S.A.S.", "MICONI FEDERICO GERMAN", "MICOZZI LUIS RICARDO", "MIGUEL DISTRIBUCIONES S.R.L.", 
+        "MIGUEL VICTOR NORBERTO", "MINARI CLAUDIO DAVID", "MINARI S.A.S.", "MINERA SAN PEDRO SRL", "MINERA SANTA RITA SRL", 
+        "MINISHOPS CORDOBA S.R.L.", "MINISTERIO DE EDUCACION", "MIOTTI ALFREDO ALEJANDRO", "MIRANDA DANIEL ALBERTO", 
+        "MIRENDA ALEJANDRO JOSE", "MIRET GUSTAVO EZEQUIEL", "MIRTUONO STOCK S.A.", "MLS SEMBRADORAS", "MODARELLI DAMIAN IGNACIO", 
+        "MODASA S.A.S.", "MOINCO S.R.L.", "MOLDING SRL", "MOLINA NOELIA GENOVEVA", "MOLINA SILVIA BEATRIZ", "MOLINERO HECTOR FABIAN", 
+        "MOLINERO STEFANO", "MOLINOS CREHAR S.A", "MOLINOS JUAN SEMINO SA", "MONBIAN S.A.", "MONTESUR S.A.", "MONTEVERDE JAVIER ANDRES", 
+        "MONTEVERDE MIGUEL", "MONTI NORBERTO JOSE", "MONTI ADRIAN ALBERTO", "MONTOYA EDUARDO JAVIER", 
+        "MORANDINI F. Y BEGUIRISTAIN S.H.", "MORANDINI JORGE VICTOR", "MORANO VICTOR HUGO", "MORATTO S.R.L", "MORDAN S.A.S", 
+        "MOREIRA EMANUEL MARTIN", "MORELLI MAXIMILIANO MATIAS", "MORENA MAURO", "MORENO FABIANA ANDREA", "MORENO HNOS S.H.", 
+        "MORETTI MAURO DANIEL", "MORICHETTI ALVARO M MORICHETTI GERARDO D MORICHETTI GUSTAVO", "MORO HIDRAULICA SRL", 
+        "MOSCA EDUARDO OSVALDO", "MOSER DIEG- YPF FULL", "MOTOBAR S.A.", "MOTURA LUIS ALBERTO", "MOVIMIENTOS Y SERVICIOS", 
+        "MOZZONI JOSE AMERICO", "MOZZONI S. R. L.", "MSF TECH SA", "MSI ARGENTINA S.A.", "MUESA JEZIEL LUCIANA", "MULKI RUBEN EDGARDO", 
+        "MULLER Y DI COSTANZO SRL", "MUNDO TECNO S.A.S.", "MUNINI JULIETA SOLEDAD", "MUSIAN CANCIANI Y CIA. S.A.I.C.", 
+        "MUSICAL SPIRIT S.A.", "MUSSO FRANCO MARTIN", "MUSSO PABLO MIGUEL", "NANI HUGO EMANUEL", "NARANJO MOIRA PATRICIA", 
+        "NARDI ENZO CARLOS VICENTE", "NEGRETE PAMELA MABEL", "NEPER FOOD SERVICE", "NFQ SOLUCIONES INDUSTRIALES S.A.S.", 
+        "NIBOLDI HUGO ALBERTO", "NICOLA ALDO ENRIQUE", "NICOLAS GILI Y CLAUDIO CAVALCHINI SOCIEDAD LEY 19550 CAPITULO I SECCION IV", 
+        "NIVEL 3 ARGENTINA S.A.", "NOCELLI ARMANDO JOSE", "NONO LUIGI SRL", "NORBERTO LUIS BALLARIO E HIJAS SA", 
+        "NOVILLO AGOSTINA - CAFETO BAR", "NUEVA MAQUINARIA S.A", "NUEVO REMOLQUES TRAILER S A", "NUÑEZ JESUS MARIA", 
+        "NUÑEZ LUCIANA DE LOS ANGELES", "OBRA S.R.L", "OC BIOENERGIA S.A.S.", "OCAMPO MATIAS JOSE", "OCASIONAL", "ODONE MIGUEL", 
+        "ODORICO LUIS SEBASTIAN", "ODORISIO LEONARDO JESUS", "OLEOHIDRAULICA EL TORITO SRL", "OLEOHIDRAULICA LORENZO S. R. L", 
+        "OLEOHIDRAULICA PONS S R L", "OMAR MARTIN S.A.", "OMBU SOLO S.R.L.", "ONCINI LUIS", "ONEGA ANALIA DEL LUJAN", 
+        "ORCHANI ROBERTO ISIDORO", "ORELLANO OSCAR EDUARDO", "ORFEDA S.A.S.", "ORIOLANI OSCAR ALBERTO", "ORTIZ CESAR GUILLERMO", 
+        "ORTOLANI MIGUEL ANGEL", "OSCAR FRATTINI E HIJO SRL", "OSCAR SCORZA EQUIP. y SERV. SRL", "OVIEDO JUAN JAVIER", "OXIPLE S.A.", 
+        "PAGANI VICTOR RUBEN", "PAGANINI COMBA S.R.L.", "PAGANONI HERMANOS SRL", "PAGLIAROLI DOMINGO MARIO", 
+        "PAGUEGUI VERONICA CELESTE", "PAIRE OSCAR FERNANDO", "PAIZAL JULIAN", "PALAVERSICH PABLO GABRIEL", "PALEARI S.A.S", 
+        "PALLADINO ANTONIO", "PALLAS PERIMETRALES S.A.", "PALLERO SERGIO OSVALDO", "PALOMEQUE ROSSI MARIO GABRIEL", 
+        "PALOPOLI LUIS ANGEL", "PAMPA FERTIL S.A.", "PANERO JUAN CARLOS", "PANTOGRAFOS MASTER SRL", "PANZA MARIA PAULINA", 
+        "PAOLUCCI PERFORMANCE SOCIEDAD POR ACCIONES SIMPLIFICADA", "PARRI BUS EL 22", "PASCUALI ARACELI MERCEDES", 
+        "PASQUALE S. R. L.", "PASTE CRISTIAN ANDRES", "PASTORI JOSE IGNACIO", "PASTORINO SEGURIDAD S.R.L.", 
+        "PATAGONIA CNC MACHINES S.A.", "PATAGONIA INGENIERIA SA", "PATAGONIA TEC ELECTRONICA", "PATEK MARCELO", "PATRICELLI JORGE OMAR", 
+        "PATRIGNANI JOSE MARIA", "PAULTRONI CARLOS JORGE", "PAUNY S.A.", "PAUTASSO ERNESTO ALBERTO Y DANIEL", "PAVESE LEANDRO DAMIAN", 
+        "PEDRA MARCELO", "PEDRAZA MIGUEL", "PEDRO ROBERTO BOSQUE E HIJOS S.A", "PEIRETTI ADELQUI MIGUEL", "PEITEL SA", 
+        "PELEGRIN NESTOR TOMAS", "PELIZZARI AGUSTIN", "PELLACANI SRL", "PELLEGRINI AGUSTIN", "PELLEGRINO FABIAN JOSE", 
+        "PELLIZA ANAHI MARIELA", "PELLIZA YOHANA", "PERALTA BEATRIZ SUSANA", "PERALTA RUBEN", "PERELLO RAUL", "PERETTI HUGO ALFREDO", 
+        "PEREYRA CARLOS MIGUEL", "PEREYRA GABRIELA VERONICA", "PEREZ DARDO JOSE", "PEREZ FERNANDO JOSE", "PEREZ LORENA SILVANA", 
+        "PEREZ MARCELO MAXIMILIANO D", "PEREZ MARIA JULIA", "PEREZ MELINA AYELEN", "PERFECT WELDING S.A.", "PERFILES CORDOBA SRL", 
+        "PERFORMA S.A.", "PERIKOS", "PEROTTI RICARDO NICOLAS", "PEROZZI GUILLERMO", "PERREN SOFIA", "PERUCCI DAMIAN", "PESSOT SRL", 
+        "PETITTI DARIO GERMAN", "PETRINI GESTION INMOBILIARIA", "PETRINI HECTOR MARIO", "PETROBRAS ROLDAN GNC", "PETROSAM SRL", 
+        "PEVERE JORGE ANGEL", "PIAGGENTINI CARLOS DOMINGO", "PIATTI GERMAN DANIEL", "PIC INSUMOS S.A.S.", "PICCATTO LUIS ANGEL", 
+        "PIERINI CARLOS ARIEL", "PIEROBON S.A.", "PIERSANTI PEDRO GERMAN", "PIGNATTA CARLOS DANIEL", "PILARES DEL CABIN S.R.L", 
+        "PILLICHODY JORGE DIEGO", "PILMHOR S.A.", "PILOTES CARCARAÑA SA.", "PINARES RESORT S.A.", "PINARI PABLO HERNAN", "PINAS S.R.L.", 
+        "PIÑERO MARCELO SEBASTIAN", "PISANI RODRIGO IGNACIO", "PIVA MIGUEL BENITO Y PIVA CRISTIAN DAVID", "PIVETTA MARCOS EDGARDO", 
+        "PIVIERO LUCAS ORLANDO", "PLA SA", "PLASTICOS UNIVERSAL S.A.S.", "PLAZA DARIO FABIAN", "PLAZA MAYOR SA", "PLEGADOS CARENA SRL", 
+        "PLEGADOS Y MAQUINAS SRL", "PLEGAMAX S. A. S.", "PLOT SA", "POLI EZEQUIEL", "POLLANO FRANCISCO PAULINO", "POLONI ALBERTO HUGO", 
+        "PONCE GONZALO JESUS", "PONZANO AGROPECUARIA S.R.L.", "PONZETTI HNOS. S.A.", "PORCEL DE PERALTA MARIANO", 
+        "POSADA DE LAS AGUILAS", "POSTA FIRMAT SRL", "POZZI OMAR ANGEL", "PRACTICA DISEÑOS Y FABRICACION S.R.L.", 
+        "PRANCETTI GERMAN PERONI JOSE SOC DE HECHO", "PRAXAIR ARGENTINA SRL", "PREFABRICADOS DE HORMIGON VILLA NUEVA S R L", 
+        "PREMOLDEADOS PILAR S.A.S.", "PRETENSADOS SA", "PRETENSADOS CORDOBA S.R.L.", "PRETIS MARTIN GABRIEL", 
+        "PRIERI ELIZABETH DENIS", "PRIOTTO RAUL ALBERTO", "PRIVITERA LUCAS ALFREDO", "PROCESOS INDUSTRIALES METALLO SA", 
+        "PRODISEN S.A.S.", "PRODISMO S.R.L.", "PRODMOBI SA", "PRODUMAT S.A.", "PROMOTOR S.A.", "PROSEIND S A", 
+        "PROSPERI ANGEL JACINTO", "PROSPERI LUIS ALBERTO", "PROTASOVICKI ROBERTO BASILIO", "PROTIND SRL", "PROYMEC S.R.L.", 
+        "PRUDENTIAL SEGUROS", "PUBLICIDAD EXTERIOR S.R.L.", "PUCCIARELLI MAURICIO ALBERTO", "PUCHETA MARIA VANESA - LIBRERIA MURIEL", 
+        "PVS S.A.S.", "QUADRINI CRISTIAN HERNAN", "QUEVEDO PABLO JESUS", "QUEVEDO SILVIO ALEJANDRO C", "QUINTERO LUCAS ESTEBAN", 
+        "QUINTEROS JORGE LUIS RAMON", "QUIROGA VICTOR MANUEL", "R.J.COLOMBATTI E HIJOS S.R.L.", "RADIADORES PRATS S. A.", 
+        "RAFAEL ALEJANDRO MAXIMILIANO", "RAFAELA ITV SA", "RAGNINI RAUL ENRIQUE", "RAMAZZOTTI GERARDO AUGUSTO", 
+        "RAMAZZOTTI MARCOS ALBERTO", "RAMELLO AUTOPARTES Y ACC.", "RAMELLO DARIO ALBERTO", "RAMIREZ ANIBAL ESTEBAN", 
+        "RANCIGLIO ADRIAN ELDER", "RAPPACHIANI JORGE ROY", "RATTI CARLOS ANDRES", "RATTI HNOS. S.R.L", "RAUL A. RAIMONDA Y CIA.SRL", 
+        "RAYCO S R L", "RC PLEGADOS S.A.S.", "RE EDELVIS MARIA DE LAS MERCEDES", "REALE - SERRI SOC. DE HECHO", 
+        "REALE INGENIERIA S.A.S", "REBORI RODOLFO HORACIO", "RECICLADORA SUDESTE SRL", "RECICLADOS CHAMET SRL", 
+        "REFINERIA DEL CENTRO SA S. A.", "REFIRE HIDROMECANICA S.R.L.", "REGOLI DANIEL ALBERTO", "REGOLI VICTOR HUGO", 
+        "REGUEIRA FERNANDO LUIS", "REIST DANIEL", "RELEYCO S.R.L.", "REMOLQUES MESAMI S.A.", "REMPEL GUENTER JUAN", 
+        "REMPEL WALL, ISAAC Y REMPEL WALL, GERARDO", "RENMAQ S.A.S", "RENZI RUBEN OMAR ANTONIO", "REPETTO ARIEL LUIS", 
+        "RESCALDANI PRODUCCIONES", "REVELLO AILEN", "REYNA MATIAS NAHUEL", "RIBA HERMANOS SOCIEDAD SIMPLE", "RIBATTO MARCELO AURELIO", 
+        "RIBERO MYRIAN VIVIANA", "RIBOTTA JENRY DANIEL", "RICARDO ALBERTO MEYER+", "RICCI MARCOS LUIS", "RIEGO METAL SAS", 
+        "RISSO PABLO MARTIN", "RIVADERO CESAR DARIO", "RIVAROSA S.A.", "RIVERA HOGAR S.A,", "RIVERO GONZALO GASTON", 
+        "ROBERTO MEDIAVILLA S.R.L.", "RODEG SA", "RODRIGUEZ CAVAGLIA PEDRO", "RODRIGUEZ COLINA NORVYS WLADIMIR", "RODRIGUEZ DANIEL", 
+        "RODRIGUEZ EMANUEL WALTER", "RODRIGUEZ FERNANDO Y CARDOZO DANIEL", "RODRIGUEZ GERARDO JAVIER", "RODRIGUEZ HAYDEE INES", 
+        "RODRIGUEZ IGNACIO", "RODRIGUEZ NICOLAS ALEJANDRO", "RODRIGUEZ NORMA", "RODRIGUEZ RUBEN ARIEL", "RODRIGUEZ VICTOR", 
+        "ROGGIO NICOLAS DARIO", "ROJAS LEONEL", "ROLA INGENIERIA S.A.S.", "ROLDAN PATRICIA ELIZABETH", "ROLEN S.A", 
+        "ROMA COMBUSTIBLES S A", "ROMANUTTI FRANCISCO MARIA", "ROMERO ANALIA ANABEL", "ROMERO FORTE LUIS SEBASTIAN", 
+        "ROMERO JOSUE ANGEL", "ROMERO PAOLA SOLEDAD", "ROMERO RITO ABDON", "ROS ARTAYETA ALEJANDRO RAMON", "ROSALES DARIO MAXIMILIANO", 
+        "ROSAS JUAN FERNANDO", "ROSELL MANUEL ANTONIO", "ROSSA EMMANUEL BALTAZAR", "ROSSI ROCIO", "ROSSINI SERGIO NICOLAS", 
+        "ROSSO MARIA ESTHER", "ROSTAGNO CLAUDIO MARIO", "ROTA S A", "ROTGER GUILLERMO", "ROTH LILIANA ALICIA", "ROVAI BOLAÑEZ MARTIN", 
+        "ROVERA MARTIN OSCAR", "ROVERE FERNANDO", "RUBBINO LUCAS", "RUBEN COSTANTINI S A", "RUBIANO ALEJANDRO ADRIAN", 
+        "RUBIOLO JORGE ARIEL", "RUCCI ABEL", "RUEDAGRO SRL", "Ruiz Yuliana Del Milagro", "RUMAN SRL", "RURAL-VIAL SERVICIOS SRL", 
+        "SABY RODOLFO ORLANDO", "SAGLIK SA", "SAGRIPANTI ADRIAN JAVIER", "SAHUCOR METALURGICA S R L", "SALA JORGE ANTONIO", 
+        "SALA MARIO LUIS", "SALDARI ROMAN ISMAEL", "SALDARINI RUBEN", "SALUT EUGENIA", "SALVUCCI FABRICIO", "SANBIAN S.A.S", 
+        "SANCHEZ JULIO HERNAN", "SANCHEZ MAXIMILIANO", "SANCHEZ PESSE JOAQUIN LUIS", "SANDOVAL ESTEBAN", "SANTACREU ARIEL", 
+        "SANTACREU HORACIO MARCELO RAMON", "SANTISTEBAN SEGURA SALVADOR", "SANTIVAN SA", "SARACENI NICOLAS ALBERTO", 
+        "SARTORI ANGEL ALBERTO", "SASSI JOSE HECTOR", "SAVORETTI MARIA ISABEL", "SCHE-PER S. R. L.", "SCHIAVONI SEBASTIAN", 
+        "SCHVEMER CARLA", "SCIANGULA MAURICIO,SCIANGULA LUCIAN", "SCIANGULA STELLA MARIS", "SCOCCO ALBERTO LUIS", 
+        "SCORZA FERNANDO NICOLAS", "SEBASTIAN MORENO & ASOCIADOS S.A.S.", "SEBASTIAN OMAR BARRIONUEVO", "SECCHI CLAUDIO", 
+        "SECMAQ S.R.L.", "SECORVEP SA", "SECRESTAT JOSE LUIS", "SEGHETTA NORBERTO LUIS", "SELECA TECNOLOGIA S.R.L.", 
+        "SEMBRADORAS MONUMENTAL S. R. L.", "SEMIRREMOLQUES VULCANO S.A.", "SERRA FABRICIO SEBASTIAN", "SERRANO ALEJANDRO DANIEL", 
+        "SERRI ARIEL", "SERVI HIERROS S.R.L.", "SET IN SAS", "SEVERINO COEGO SOFAMA S A", "SGUBINI MARCOS", "SHELL BONFIGLI", 
+        "SICA METALURGICA ARGENTINA SA", "SICA S.A.", "SIEC SRL", "SIERRA NICOLAS OSCAR", "SILICANI MARULL RICARDO JAVIER", 
+        "SILLAS DE OUTLET SRL", "SILOS VIDORET SRL", "SIMIONATO CLAUDIO FERNANDO", "SIMONETTI DANIEL EDUARDO", "SIN-CAS S.H.", 
+        "SINFINESARJADA S.R.L.", "SINGMAT S.A.", "SIRAGUSA EDUARDO ARIEL", "SIRLEX SA", "SIROLO S.A.", "SISTEMA DE FIJACIONES S.A.", 
+        "SIYA S.A.S.", "SM BULONES S.A.S.", "SOGEFI SUSPENSION ARGENTINA SA", "SOILPRO SAS", "SOL GROUP SAS", "SOLA Y BRUSA S A", 
+        "SORIANO HNOS SACEI", "SORTI JUAN C.", "SOSA CLAUDIA CRISTINA", "SOSA GUSTAVO EDUARDO", "SOSA JOSE LUIS", 
+        "SOSA RENZO MATIAS", "SOTELO EDUARDO LUIS", "SPADARO JORGE EDUARDO", "ST.AGRO S.A.S", "STAFFOLANI ROMAN DARIO", 
+        "STANTERO BLANCA ROSA", "STEEL BOX S.A.", "STEFONI EDGARDO JOSE", "STENTA NORBERTO CARLOS", "STOCHERO SILVANA", 
+        "STORTI MARIANO", "STRIGLIO AMILCAR HILARIO", "STRUMIA ARIEL JOSE", "SUAREZ EMILIANO GABRIEL", "SUAREZ JUAN JOSE", 
+        "SUAREZ LUIS WALDEMAR", "SUC DE MONTI GOLFREDO ATILIO ALFR", "SUC. DE CARLOS A. VOLPI", "SUC. DE OSELLAME JORGE HUGO", 
+        "SUC. DE VICENTINI ELDO SANTIAGO", "SUCESION ADINO ROMAGNOLI S R L", "SUCESION DE PIERGENTILI LUCIANO ADOLFO S.A.", 
+        "SUCESION DE RONCAGLIA DOMINGO", "SUCESION DE RUANI HECTOR", "SUCESION DE TONDA NESTOR MARIO", "SUDESTE GASES", "SUDOSILO S A", 
+        "SUMAJ SRL", "SUPERCEMENTO S A I C", "SUPROMET S.A.S.", "SYRA S.A.", "TABARES MARCOS DAMIAN", "TABASSO NORBERTO PABLO Y OTROS", 
+        "TABORDA CARINA ANDREA", "TALLEI EMILIO Y JUAN MANUEL", "TALLEI JOAQUIN DAVID", "TALLERES METALURGICOS CRUCIANELLI SA", 
+        "TALLERES METALURGICOS EL PAMPA S.R.L.", "TALLERES METALURGICOS PRABA SRL", "TAMBURI GONZALO CARLOS", "TAMBURRINI JOSE ROBERTO", 
+        "TANGENTE GROUP S.A.", "TANGO SPORTS TEAM SRL", "TARULLI ADALBERTO DANILO", "TARULLI ADRIAN EDUARDO", "TASSONE NICOLAS ALBERTO", 
+        "TECH MET CONST. Y DE SERV. S.R.L.", "TECMAQ SRL", "TEC-MO S.A.S.", "TECNO TRAFO S R L", "TECNOFRIG S.R.L", 
+        "TECNOMETAL SAN FRANCISCO S.A.", "TECNOMILLS S.R.L", "TEDESCHI LUCAS MANUEL", "TEDESCHI MAQUINARIA SA", 
+        "TEDESCHI NORBERTO AGUSTIN", "TEJEDA PAOLA VALERIA", "TELECOM ARGENTINA S.A.", "TENAGLIA RODAMIENTOS SRL", "TERRAZA GRILL SRL", 
+        "TESAG S.A.", "TESSER Y TESSER S A", "TESTA CONSTRUCCIONES S. R. L.", "TEYBO SRL (LOW PRICES)", "THE CREATIVE GROUP S.A.", 
+        "THERMEC S.R.L", "THEYCO S.A.", "THINNER TEDE S R L", "TIBALDO EMILIANO JULIAN", "TIBO VIALPIER S C", "TIENDAT.COM S.A.S.", 
+        "TINGLADOS Y GALPONES S.R.L.", "TISSERA PABLO MARIANO", "TITAN S.R.L.", "TITTARELLI NICOLAS", "TOIA DANIEL CESAR", 
+        "TOLOMEI GRISELDA TERESA", "TONDA EMANUEL", "TORMIX S.R.L", "TORMOS RICARDO ADRIAN", "TORNELLO S.A.S.", "TORRE HUGO DANIEL", 
+        "TORREGIANI DIEGO", "TORRES CEVALLOS PAULINA TATIANA", "TORRES JORGE MANUEL", "TORRES JUAN MANUEL", "TORREZ JUAN ALDO", 
+        "TORTUL LEANDRO LUIS", "TOTALBUL S.A.S.", "TPPTE TOMASSINI SRL", "TRADELOG S.A.U.", "TRADEMARKS S.A.S", "TRESCA S. A.", 
+        "TRESSEN GOURMET SAS", "TREZERI S.R.L.", "TRIUNVIRATO 4700 SA", "TROMBETTI MARCELA CLAUDIA", "TROMBOTTO E HIJOS Y SANDO", 
+        "TRUCCONE CLAUDIA ELENA", "TUBERO TOMAS", "TUESCA GUSTAVO Y BAROLO OSCAR", "TUMA S.R.L", "TURA SERGIO CARLOS", 
+        "TURAGLIO EMANUEL", "TURCO PAULA ASHLEN", "TYE CORPORATION SRL", "UGHETTI RAUL ALBERTO", "UGUTEC S.R.L.", "ULISES BENEDETTI", 
+        "ULLUA SEGUNDO RAMON", "UNIBRAS SRL", "UNICA INDUSTRIAL S.R.L.", "UNIPASE S.A.", "URBANI CARLOS ALBERTO", "URBELIS S.A.S.", 
+        "URQUIOLA FERNANDO ANTONIO", "V.N.V S.A.S", "VACA ARIEL ALEJANDRO", "VACCARO SA", "VAGMA INGENIERIA ELECTRICA", 
+        "VAGNI IVAN JONATAN", "VAGNI ROGER JONAS", "VALBEN S.A.", "VALETTI MARIANO NICOLAS", "VALMAN S.R.L.", 
+        "VALOTTO METALURGICA SA", "VALTHE ING. S.R.L.", "VANDERHOEVEN AGRICOLA S A", "VAQUEL MARCOS EZEQUIEL", "VASALLO ADRIAN", 
+        "VASALO CLAUDIO MARIA", "VASSALLI FABRIL S.A.", "VASTO ESTRUCTURAS S. A. S.", "VENG S.A.", "VENIER PABLO LEONEL", 
+        "VENSER S R L", "VENTURA HNOS. S.R.L.", "VERA CONSTRUCCIONES S.A.S.", "VERA ROBLEDO MAXIMILIANO DAMIAN", 
+        "VERDU IGNACIO RAMON", "VERION I C S A", "VERKUYL CRISTIAN ALEJANDRO", "VESCAP S.R.L", "VEYRANO LORENA", "VG MECANIZADOS SA", 
+        "VIA BARILOCHE SOCIEDAD ANONIMA", "VIAL TRUCK SA", "VIALCAM S.A.", "VIALE CARLOS ALBERTO", "VIALERG SA", "VIENTOS AZULES SRL.", 
+        "VIGANO DIEGO", "VIGANO FABIAN PABLO", "VIGARI S.A.S.", "VIGNOLO ALEX", "VIGROS S.A.", "VILLANUEVA RUBEN A.", 
+        "VILLARREAL ORLANDO GASTON", "VILLOSIO ARIEL RICARDO", "VIOLA LEONARDO FABIAN", "VITSA SOLUCIONES AMBIENTALES S.A.", 
+        "VIVAS VIDAURRE AZUL BELEN", "VOLONTE HNAS S.R.L.", "VOLONTE JANET ANAHI", "VOLONTE OSCAR LUIS", "VOLONTE SRL", 
+        "VOTTERO RUBEN PEDRO", "VULCANO S.A.", "WAL-HER S. A.", "WALPAL S.A", "WEHRLI MARTIN EDUARDO", "WERGER LEANDRO ALBERTO"
+    ];
+
+    // --- INICIALIZACIÓN ---
+    const fechaInput = document.getElementById('fecha');
+    if (!fechaInput.value) {
+        fechaInput.valueAsDate = new Date();
+    }
+
+    // --- LÓGICA PARA POBLAR DESPLEGABLES ---
+    const tecnicoSelect = document.getElementById('tecnico');
+    const clienteSelect = document.getElementById('cliente');
+
+    const populateSelect = (selectElement, dataArray, defaultText = "Seleccionar...") => {
+        selectElement.innerHTML = ''; // Limpiar opciones existentes
+        
+        const defaultOption = document.createElement('option');
+        defaultOption.value = "";
+        defaultOption.textContent = defaultText;
+        selectElement.appendChild(defaultOption);
+
+        dataArray.sort().forEach(item => {
+            const option = document.createElement('option');
+            option.value = item;
+            option.textContent = item;
+            selectElement.appendChild(option);
+        });
+    };
+
+    populateSelect(tecnicoSelect, tecnicos, "Seleccionar Técnico...");
+    populateSelect(clienteSelect, clientes, "Seleccionar Cliente...");
+
+
+    // --- LÓGICA PARA REPORTE ID DINÁMICO ---
+    const reporteIdInput = document.getElementById('reporte_id');
+    const motivoCheckboxes = document.querySelectorAll('input[name="motivo_visita"]');
+    const equiposCheckboxes = document.querySelectorAll('input[name="equipos"]');
+
+    const updateReporteId = () => {
+        const parts = [];
+        const clienteValue = clienteSelect.value.trim(); // Se lee desde el select
+        if (clienteValue) parts.push(clienteValue);
+        
+        const motivosSeleccionados = Array.from(motivoCheckboxes).filter(cb => cb.checked).map(cb => cb.value);
+        if (motivosSeleccionados.length > 0) parts.push(motivosSeleccionados.join(', '));
+        
+        const equiposSeleccionados = Array.from(equiposCheckboxes).filter(cb => cb.checked).map(cb => cb.value);
+        if (equiposSeleccionados.length > 0) parts.push(equiposSeleccionados.join(', '));
+        
+        reporteIdInput.value = parts.join(' - ');
+    };
+
+    clienteSelect.addEventListener('change', updateReporteId); // Cambiado a 'change' para selects
+    motivoCheckboxes.forEach(cb => cb.addEventListener('change', updateReporteId));
+    equiposCheckboxes.forEach(cb => cb.addEventListener('change', updateReporteId));
+    updateReporteId();
+    
+    // --- LÓGICA PARA CAMPO "OTROS" EN CONSUMIBLES ---
+    const otrosCheckbox = document.getElementById('cons_otros');
+    const otrosDetalleInput = document.getElementById('cons_otros_detalle');
+
+    otrosCheckbox.addEventListener('change', () => {
+        if (otrosCheckbox.checked) {
+            otrosDetalleInput.disabled = false;
+            otrosDetalleInput.focus();
+        } else {
+            otrosDetalleInput.disabled = true;
+            otrosDetalleInput.value = '';
+        }
+    });
+
+    // --- DICTADO POR VOZ (SPEECH RECOGNITION API) ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+    let activeMic = null;
+
+    if (SpeechRecognition) {
+        document.querySelectorAll('.mic-icon').forEach(mic => {
+            mic.addEventListener('click', () => {
+                const targetId = mic.dataset.target;
+                const targetTextarea = document.getElementById(targetId);
+
+                if (activeMic === mic) { if (recognition) recognition.stop(); } 
+                else {
+                    if (recognition && activeMic) recognition.stop();
+                    recognition = new SpeechRecognition();
+                    recognition.lang = 'es-AR';
+                    recognition.continuous = true;
+                    recognition.interimResults = false;
+                    recognition.onstart = () => { if (activeMic) activeMic.classList.remove('active'); mic.classList.add('active'); activeMic = mic; };
+                    recognition.onend = () => { mic.classList.remove('active'); if (activeMic === mic) activeMic = null; recognition = null; };
+                    recognition.onerror = (event) => { console.error('Error en reconocimiento de voz:', event.error); if (activeMic) activeMic.classList.remove('active'); activeMic = null; };
+                    recognition.onresult = (event) => {
+                        let finalTranscript = '';
+                        for (let i = event.resultIndex; i < event.results.length; ++i) { if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript; }
+                        if (finalTranscript) targetTextarea.value += (targetTextarea.value.length > 0 ? ' ' : '') + finalTranscript.trim() + '. ';
+                    };
+                    recognition.start();
+                }
+            });
+        });
+    } else {
+        console.log('El reconocimiento de voz no es compatible con este navegador.');
+        document.querySelectorAll('.mic-icon').forEach(mic => mic.style.display = 'none');
+    }
+
+    // --- ACCIONES DE FORMULARIO ---
+    const clearBtn = document.getElementById('clear-btn');
+    const exportBtn = document.getElementById('export-btn');
+    const exportPdfBtn = document.getElementById('export-pdf-btn');
+
+    const collectFormData = () => {
+        const data = {};
+        const form = document.getElementById('tech-report-form');
+        // Se incluyen los 'select' en la recolección de datos
+        form.querySelectorAll('input[type="text"], input[type="date"], textarea, select').forEach(el => { 
+            if (el.value) data[el.id] = el.value; 
+        });
+        form.querySelectorAll('input[type="checkbox"]:checked').forEach(el => {
+            if (!data[el.name]) data[el.name] = [];
+            data[el.name].push(el.value);
+        });
+        for (const key in data) { if (Array.isArray(data[key])) data[key] = data[key].join(', '); }
+        return data;
+    };
+
+    const resetForm = () => {
+        document.getElementById('tech-report-form').querySelectorAll('input:not([readonly]), textarea, select').forEach(el => el.value = '');
+        document.getElementById('tech-report-form').querySelectorAll('input[type="checkbox"]').forEach(el => { el.checked = false; el.dispatchEvent(new Event('change')); });
+        fechaInput.valueAsDate = new Date();
+        updateReporteId();
+    };
+
+    clearBtn.addEventListener('click', () => { if (confirm("¿Estás seguro de que deseas limpiar todos los campos?")) resetForm(); });
+
+    exportBtn.addEventListener('click', () => {
+        const data = collectFormData();
+        if (!data.cliente) { alert("Por favor, llene al menos el campo 'Cliente' antes de exportar."); return; }
+
+        const labels = {
+            cliente: "Cliente", fecha: "Fecha", tecnico: "Técnico a cargo", contacto: "Contacto en planta", direccion: "Dirección",
+            reporte_id: "ID de Reporte", motivo_visita: "Motivo de la Visita", proceso: "Procesos Involucrados", equipos: "Equipos",
+            consumibles: "Consumibles", cons_otros_detalle: "Detalle Otros Consumibles", gas_proteccion: "Gas", material_base: "Material Base",
+            espesor: "Espesor", falla_reportada: "Falla reportada / Diagnóstico / Acción correctiva", repuestos: "Repuestos utilizados",
+            demostracion: "Detalles de la Demostración", comentarios_cliente: "Experiencia y Comentarios del Cliente",
+            recomendaciones_tecnico: "Percepción y Recomendaciones del Técnico", proximos_pasos: "Próximos Pasos"
+        };
+        
+        const escapeRtf = (str) => {
+            str = str.replace(/\\/g, "\\\\").replace(/{/g, "\\{").replace(/}/g, "\\}");
+            let result = '';
+            for (let i = 0; i < str.length; i++) {
+                const charCode = str.charCodeAt(i);
+                if (charCode > 127) { result += `\\u${charCode}?`; } else { result += str[i]; }
+            }
+            return result.replace(/\n/g, "\\par ");
+        };
+        
+        let rtfContent = '{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Arial;}}\\fs24';
+        rtfContent += '{\\b\\fs32 REPORTE DE VISITA TÉCNICA - SUDESTE GASES}\\b0\\par\\par';
+
+        for(const key in labels) {
+            if(data[key]) {
+                rtfContent += `{\\b ${escapeRtf(labels[key])}:} \\b0 ${escapeRtf(data[key])}\\par\\par`;
+            }
+        }
+        rtfContent += '}';
+
+        const blob = new Blob([rtfContent], { type: 'application/rtf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Reporte_${data.cliente || 'SN'}.rtf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        if (confirm("Reporte exportado con éxito. ¿Deseas limpiar el formulario para un nuevo reporte?")) {
+            setTimeout(resetForm, 500);
+        }
+    });
+
+    // --- LÓGICA DE EXPORTACIÓN A PDF ---
+    exportPdfBtn.addEventListener('click', () => {
+        try {
+            if (typeof window.jspdf === 'undefined' || typeof window.jspdf.jsPDF === 'undefined') {
+                throw new Error('La librería principal (jsPDF) no se cargó. Revisa la conexión a internet o el bloqueador de anuncios.');
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            if (typeof doc.autoTable !== 'function') {
+                 throw new Error('El plugin de tablas (jsPDF-AutoTable) no se cargó correctamente.');
+            }
+
+            const data = collectFormData();
+
+            if (!data.cliente) {
+                alert("Por favor, llene al menos el campo 'Cliente' antes de exportar.");
+                return;
+            }
+
+            let y = 15;
+
+            doc.setFontSize(22);
+            doc.setFont('helvetica', 'bold');
+            doc.text("SUDESTE GASES", doc.internal.pageSize.getWidth() / 2, y, { align: 'center' });
+            y += 8;
+            doc.setFontSize(16);
+            doc.setFont('helvetica', 'normal');
+            doc.text("Reporte de Visita Técnica", doc.internal.pageSize.getWidth() / 2, y, { align: 'center' });
+            y += 15;
+
+            const generalInfo = [];
+            if (data.cliente) generalInfo.push(['Cliente', data.cliente]);
+            if (data.fecha) generalInfo.push(['Fecha', data.fecha]);
+            if (data.tecnico) generalInfo.push(['Técnico', data.tecnico]);
+            if (data.contacto) generalInfo.push(['Contacto', data.contacto]);
+            if (data.direccion) generalInfo.push(['Dirección', data.direccion]);
+            if (data.reporte_id) generalInfo.push(['ID de Reporte', data.reporte_id]);
+
+            doc.autoTable({
+                startY: y,
+                head: [['Campo', 'Información']],
+                body: generalInfo,
+                theme: 'grid',
+                headStyles: { fillColor: [250, 204, 21], textColor: [40, 40, 40], fontStyle: 'bold' }
+            });
+
+            const lastTable = doc.autoTable.previous || doc.lastAutoTable;
+            if (!lastTable) {
+                throw new Error('No se pudo determinar la posición de la tabla generada.');
+            }
+            y = lastTable.finalY + 12;
+
+            const addSection = (title, content) => {
+                if (!content) return; 
+                if (y > 270) { 
+                    doc.addPage();
+                    y = 15;
+                }
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.text(title, 14, y);
+                y += 7;
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'normal');
+                const splitContent = doc.splitTextToSize(content, 180); 
+                doc.text(splitContent, 14, y);
+                y += (splitContent.length * 5) + 6; 
+            };
+            
+            addSection("Motivo de la Visita", data.motivo_visita);
+            addSection("Proceso(s) Involucrados", data.proceso);
+            addSection("Equipos", data.equipos);
+            addSection("Consumibles", data.consumibles);
+            if (data.cons_otros_detalle) addSection("Detalle Otros Consumibles", data.cons_otros_detalle);
+            addSection("Gas de Protección", data.gas_proteccion);
+            addSection("Material Base", data.material_base);
+            addSection("Espesores", data.espesor);
+            addSection("Falla, Diagnóstico y Acción Correctiva", data.falla_reportada);
+            addSection("Repuestos Utilizados", data.repuestos);
+            addSection("Detalles de la Demostración", data.demostracion);
+            addSection("Comentarios del Cliente", data.comentarios_cliente);
+            addSection("Recomendaciones del Técnico", data.recomendaciones_tecnico);
+            addSection("Próximos Pasos", data.proximos_pasos);
+            
+            doc.save(`Reporte_${data.cliente.replace(/ /g, '_') || 'SN'}.pdf`);
+
+            if (confirm("Reporte PDF exportado con éxito. ¿Deseas limpiar el formulario para un nuevo reporte?")) {
+                setTimeout(resetForm, 500);
+            }
+
+        } catch (error) {
+            console.error("Error detallado al generar PDF:", error);
+            alert(`Se produjo un error al intentar generar el PDF.\n\nPor favor, pasame este mensaje de error para poder solucionarlo:\n\n${error.name}: ${error.message}`);
+        }
+    });
+});
+</script>
+
+</body>
+</html>
